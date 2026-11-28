@@ -17,12 +17,12 @@ final class ComparePerfumesModule {
     ) -> UIViewController {
         let viewModel = ComparePerfumesViewModel()
         let router = ComparePerfumesRouterImpl(navigationController: navigationController)
-        let comparePerfumeService = ComparePerfumeServiceImpl(requestManager: requestManager)
+        let perfumeDetailsService = PerfumeDetailsServiceImpl(requestManager: requestManager)
         let searchPerfumeService = SearchPerfumeServiceImpl(requestManager: requestManager)
         let presenter = ComparePerfumesPresenterImpl(
             viewModel: viewModel,
             router: router,
-            comparePerfumeService: comparePerfumeService,
+            perfumeDetailsService: perfumeDetailsService,
             searchPerfumeService: searchPerfumeService,
             comparePerfumeSelectionService: comparePerfumeSelectionService
         )

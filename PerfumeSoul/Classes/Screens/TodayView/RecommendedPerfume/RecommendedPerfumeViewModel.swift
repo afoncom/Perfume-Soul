@@ -10,7 +10,7 @@ import Observation
 
 enum RecommendedPerfumeViewState: Equatable {
     case loading
-    case content([DailyPerfumeSummary])
+    case content([Perfume])
     case empty
     case missingProfile
     case failed

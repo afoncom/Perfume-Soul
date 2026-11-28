@@ -25,6 +25,7 @@ struct PerfumeDetailsScreen: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 32) {
+                productHeader(viewModel.displayPerfume)
                 if viewModel.isLoading {
                     ProgressView(L10n.PerfumeDetails.loadingMessage)
                         .frame(maxWidth: .infinity, minHeight: 360)
@@ -35,8 +36,7 @@ struct PerfumeDetailsScreen: View {
                     PerfumePrimaryButton(title: L10n.PerfumeDetails.retryButton) {
                         Task { await presenter.retryTapped() }
                     }
-                } else if let details = viewModel.perfumeDetails {
-                    productHeader(details)
+                } else if viewModel.perfumeDetails != nil {
                     sectionPicker
                     sectionContent
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -47,8 +47,8 @@ struct PerfumeDetailsScreen: View {
             .padding(.bottom, 36)
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            if let details = viewModel.perfumeDetails, !viewModel.isLoading {
-                saveAction(brand: details.brand)
+            if !viewModel.isLoading {
+                saveAction()
             }
         }
         .background(Color(.backgroundPrimary))
@@ -58,7 +58,7 @@ struct PerfumeDetailsScreen: View {
         .task { await presenter.onAppear() }
     }
 
-    private func productHeader(_ details: PerfumeDetails) -> some View {
+    private func productHeader(_ perfume: Perfume) -> some View {
         VStack(alignment: .leading, spacing: 16) {
             Rectangle()
                 .fill(Color(.placeholderSoft))
@@ -66,11 +66,11 @@ struct PerfumeDetailsScreen: View {
                 .aspectRatio(dynamicTypeSize.isAccessibilitySize ? 1.6 : 1, contentMode: .fit)
                 .overlay { Rectangle().stroke(Color(.cardBorder), lineWidth: 1) }
                 .accessibilityHidden(true)
-            Text(details.brand.uppercased())
+            Text(perfume.brand.uppercased())
                 .font(.caption.weight(.semibold))
                 .tracking(1.4)
                 .padding(.top, 8)
-            Text(details.name)
+            Text(perfume.name)
                 .font(.largeTitle.weight(.medium))
                 .tracking(-1)
                 .fixedSize(horizontal: false, vertical: true)
@@ -195,9 +195,9 @@ struct PerfumeDetailsScreen: View {
         }
     }
 
-    private func saveAction(brand: String) -> some View {
+    private func saveAction() -> some View {
         Button {
-            presenter.savePerfume(brandName: brand)
+            presenter.savePerfume()
         } label: {
             HStack(spacing: 14) {
                 Image(systemName: viewModel.isSaved ? "heart.fill" : "heart")

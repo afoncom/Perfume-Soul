@@ -29,6 +29,7 @@ struct DailyPerfumeCandidatesRequest: Content {
 }
 
 struct DailyPerfumeCandidate: Content, Equatable {
+    let perfume: PerfumeCard
     let id: Int
     let perfumeName: String
     let brandName: String
@@ -125,6 +126,7 @@ enum DailyPerfumeCandidateLoader {
 
         return candidates.map {
             DailyPerfumeCandidate(
+                perfume: $0.perfume,
                 id: $0.id,
                 perfumeName: $0.perfumeName,
                 brandName: $0.brandName,

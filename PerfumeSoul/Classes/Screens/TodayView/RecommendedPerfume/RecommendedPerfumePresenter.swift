@@ -3,8 +3,8 @@ import Foundation
 protocol RecommendedPerfumePresenter {
     func resolve() async
     func retry() async
-    @MainActor func perfumeTapped(_ perfume: DailyPerfumeSummary)
-    @MainActor func savePerfume(_ perfume: DailyPerfumeSummary)
+    @MainActor func perfumeTapped(_ perfume: Perfume)
+    @MainActor func savePerfume(_ perfume: Perfume)
 }
 
 final class RecommendedPerfumePresenterImpl {
@@ -57,7 +57,7 @@ extension RecommendedPerfumePresenterImpl: RecommendedPerfumePresenter {
         let weekKey = Self.currentWeekKey(todayDate: viewModel.todayDate)
 
         let storedState = stateStorage.loadState()
-        var fallbackPerfumes: [DailyPerfumeSummary] = []
+        var fallbackPerfumes: [Perfume] = []
 
         if let state = storedState,
             state.profileCalculationCacheKey == profile.profileCalculationCacheKey,
@@ -114,13 +114,7 @@ extension RecommendedPerfumePresenterImpl: RecommendedPerfumePresenter {
                 excludedPerfumeIDs: excludedPerfumeIDs,
                 limit: Self.candidateLimit
             )
-            let candidates = responses.map {
-                DailyPerfumeSummary(
-                    id: $0.id,
-                    perfumeName: $0.perfumeName,
-                    brandName: $0.brandName
-                )
-            }
+            let candidates = responses.map(\.perfume)
             let additions = candidates.filter { candidate in
                 !exclusions.contains(candidate.id) && !fallbackPerfumes.contains { $0.id == candidate.id }
             }
@@ -169,19 +163,12 @@ extension RecommendedPerfumePresenterImpl: RecommendedPerfumePresenter {
         await resolve()
     }
 
-    @MainActor func perfumeTapped(_ perfume: DailyPerfumeSummary) {
-        router.showPerfumeDetailsScreen(perfume: SearchPerfumeItem(id: perfume.id, name: perfume.perfumeName))
+    @MainActor func perfumeTapped(_ perfume: Perfume) {
+        router.showPerfumeDetailsScreen(perfume: perfume)
     }
 
-    @MainActor func savePerfume(_ perfume: DailyPerfumeSummary) {
-        collectionService.save(
-            PerfumeCollectionPerfume(
-                id: perfume.id,
-                perfumeName: perfume.perfumeName,
-                brandName: perfume.brandName,
-                source: .manual
-            )
-        )
+    @MainActor func savePerfume(_ perfume: Perfume) {
+        collectionService.save(perfume, source: "manual")
         guard var state = stateStorage.loadState() else {
             if case var .content(perfumes) = viewModel.state {
                 perfumes.removeAll { $0.id == perfume.id }
@@ -202,7 +189,7 @@ extension RecommendedPerfumePresenterImpl: RecommendedPerfumePresenter {
 }
 
 extension RecommendedPerfumePresenterImpl {
-    private func show(_ perfumes: [DailyPerfumeSummary]) async {
+    private func show(_ perfumes: [Perfume]) async {
         await setState(perfumes.isEmpty ? .empty : .content(perfumes))
     }
 

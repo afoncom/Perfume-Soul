@@ -37,23 +37,23 @@ final class PersonalPerfumePresenterTests: XCTestCase {
         )
 
         presenter.perfumeTapped(
-            PersonalPerfumeItem(id: 42, name: "Test Brand", subtitle: "Test Perfume", matchPercentage: 95)
+            PersonalPerfumeItem(perfume: Perfume(id: 42, name: "Test Perfume", brand: "Test Brand"), matchPercentage: 95)
         )
 
-        XCTAssertEqual(router.shownPerfume, SearchPerfumeItem(id: 42, name: "Test Perfume"))
+        XCTAssertEqual(router.shownPerfume, Perfume(id: 42, name: "Test Perfume", brand: "Test Brand"))
     }
 }
 
 private final class PersonalPerfumeRouterMock: PersonalPerfumeRouter {
-    var shownPerfume: SearchPerfumeItem?
+    var shownPerfume: Perfume?
 
     func finishOnboarding() { }
-    func showPerfumeDetailsScreen(perfume: SearchPerfumeItem) { shownPerfume = perfume }
+    func showPerfumeDetailsScreen(perfume: Perfume) { shownPerfume = perfume }
 }
 
 private final class PersonalPerfumeServiceMock: PersonalPerfumeService {
-    func requestPersonalPerfumes(profile: PersonalPerfumeProfileRequest) async throws -> [PersonalPerfumeResponse] {
-        [PersonalPerfumeResponse(id: 42, perfumeName: "Test Perfume", brandName: "Test Brand", marketSegment: .luxury, matchPercentage: 95, longevityScore: nil, sillageScore: nil)]
+    func requestPersonalPerfumes(profile: PersonalPerfumeProfileRequest) async throws -> [PersonalPerfumeRecommendation] {
+        [PersonalPerfumeRecommendation(perfume: Perfume(id: 42, name: "Test Perfume", brand: "Test Brand"), marketSegment: .luxury, matchPercentage: 95, longevityScore: nil, sillageScore: nil)]
     }
 }
 
@@ -66,7 +66,7 @@ private final class PersonalPerfumeTopStorageMock: PersonalPerfumeTopStorage {
 extension PersonalPerfumePresenterTests {
     private func makeRecommendedStateStorage() -> ViewStateStorage<RecommendedPerfumeState> {
         ViewStateStorage(
-            userDefaults: .standard,
+            userDefaults: UserDefaults(suiteName: "tests.cards.\(UUID().uuidString)")!,
             storableKey: "tests.recommendedPerfume.\(UUID().uuidString)"
         )
     }

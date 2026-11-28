@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct CatalogPerfumeCard: View {
-    let perfume: CatalogPerfume
+    let perfume: Perfume
     let isSaved: Bool
     let imageLoader: PerfumeImageLoader
     let onOpen: () -> Void

@@ -12,7 +12,7 @@ import UIKit
 final class PerfumeRecommendationsModule {
     static func build(
         navigationController: UINavigationController?,
-        selectedPerfumes: [SearchPerfumeItem],
+        selectedPerfumes: [Perfume],
         requestManager: RequestManager,
         imageLoader: PerfumeImageLoader
     ) -> UIViewController {

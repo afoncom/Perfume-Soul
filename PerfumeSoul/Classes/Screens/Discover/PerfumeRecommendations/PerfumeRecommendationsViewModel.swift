@@ -11,13 +11,13 @@ import Combine
 import Observation
 
 @Observable final class PerfumeRecommendationsViewModel {
-    let selectedPerfumes: [SearchPerfumeItem]
+    let selectedPerfumes: [Perfume]
     var perfumeRecommendations: [PerfumeRecommendation] = []
     var hasLoadedRecommendations = false
     var isLoading = false
     var errorMessage: String?
 
-    init(selectedPerfumes: [SearchPerfumeItem]) {
+    init(selectedPerfumes: [Perfume]) {
         self.selectedPerfumes = selectedPerfumes
     }
 

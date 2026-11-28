@@ -9,9 +9,9 @@
 protocol CabinetPresenter {
     func onAppear()
     @MainActor
-    func perfumeTapped(_ perfume: PerfumeCollectionPerfume)
+    func perfumeTapped(_ perfume: Perfume)
     @MainActor
-    func removePerfume(_ perfume: PerfumeCollectionPerfume)
+    func removePerfume(_ perfume: Perfume)
 }
 
 final class CabinetPresenterImpl {
@@ -37,14 +37,14 @@ extension CabinetPresenterImpl: CabinetPresenter {
     }
 
     @MainActor
-    func perfumeTapped(_ perfume: PerfumeCollectionPerfume) {
+    func perfumeTapped(_ perfume: Perfume) {
         router.showPerfumeDetailsScreen(
-            perfume: SearchPerfumeItem(id: perfume.id, name: perfume.perfumeName)
+            perfume: perfume
         )
     }
 
     @MainActor
-    func removePerfume(_ perfume: PerfumeCollectionPerfume) {
+    func removePerfume(_ perfume: Perfume) {
         collectionService.removeSavedPerfume(id: perfume.id)
         let perfumes = collectionService.loadState().savedPerfumes
         viewModel.state = perfumes.isEmpty ? .empty : .content(perfumes)

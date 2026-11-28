@@ -62,7 +62,7 @@ struct CabinetScreen: View {
         .onAppear { presenter.onAppear() }
     }
 
-    private func perfumeRow(_ perfume: PerfumeCollectionPerfume) -> some View {
+    private func perfumeRow(_ perfume: Perfume) -> some View {
         let layout = dynamicTypeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 16))
             : AnyLayout(HStackLayout(alignment: .top, spacing: 20))
@@ -80,10 +80,10 @@ struct CabinetScreen: View {
                         .overlay { Rectangle().stroke(Color(.cardBorder), lineWidth: 1) }
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 8) {
-                        Text(perfume.brandName.uppercased())
+                        Text(perfume.brand.uppercased())
                             .font(.caption.weight(.semibold))
                             .tracking(0.8)
-                        Text(perfume.perfumeName)
+                        Text(perfume.name)
                             .font(.title3.weight(.medium))
                         Image(systemName: "arrow.up.right")
                             .font(.subheadline)
@@ -107,7 +107,7 @@ struct CabinetScreen: View {
                     .frame(minHeight: 44)
             }
             .buttonStyle(.plain)
-            .accessibilityValue(perfume.perfumeName)
+            .accessibilityValue(perfume.name)
         }
     }
 }

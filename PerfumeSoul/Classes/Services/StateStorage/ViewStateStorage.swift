@@ -22,6 +22,9 @@ final class ViewStateStorage<ViewState: StorableViewState> {
     ) {
         self.userDefaults = userDefaults
         self.storableKey = storableKey
+        let perfumeStore = PerfumeStore(userDefaults: userDefaults)
+        decoder.userInfo[.perfumeStore] = perfumeStore
+        encoder.userInfo[.perfumeStore] = perfumeStore
     }
 
     func loadState() -> ViewState? {
@@ -32,6 +35,7 @@ final class ViewStateStorage<ViewState: StorableViewState> {
             return nil
         }
 
+        if state is any PerfumeCardState { saveState(state) }
         return state
     }
 

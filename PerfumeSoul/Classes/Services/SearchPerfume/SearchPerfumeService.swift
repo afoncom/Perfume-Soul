@@ -48,7 +48,7 @@ extension SearchPerfumeServiceImpl: SearchPerfumeService {
         )
 
         return SearchPerfumePage(
-            items: response.items.map { SearchPerfumeItem(response: $0) },
+            items: PerfumeStore().map(response.items),
             hasMore: response.hasMore
         )
     }

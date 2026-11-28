@@ -9,9 +9,8 @@
 import Foundation
 
 struct PerfumeRecommendation {
-    let id: Int
-    let perfumeName: String
-    let brandName: String
+    let perfume: Perfume
+    var id: Int { perfume.id }
     let matchingNotes: [String]
     let matchPercentage: Int
     let longevityScore: Int?
@@ -24,9 +23,7 @@ extension PerfumeRecommendation {
         languageCode: String = SupportedAppLanguage.currentCode,
         bundle: Bundle = .main
     ) {
-        self.id = response.id
-        self.perfumeName = response.perfumeName
-        self.brandName = response.brandName
+        self.perfume = Perfume(response: response.perfume)
         self.matchingNotes = PerfumeNoteFormatter.names(keys: response.matchingNoteKeys, fallbackNames: response.matchingNotes, languageCode: languageCode, bundle: bundle)
         self.matchPercentage = response.matchPercentage
         self.longevityScore = response.longevityScore

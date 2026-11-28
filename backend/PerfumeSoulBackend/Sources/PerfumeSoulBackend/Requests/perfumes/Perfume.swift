@@ -3,6 +3,7 @@ import Foundation
 import Vapor
 
 struct Perfume: Codable, Equatable {
+    let perfume: PerfumeCard
     let id: Int
     let name: String
 }
@@ -13,6 +14,7 @@ struct PerfumeSearchPage: Codable, Equatable {
 }
 
 struct PerfumeNotesResponse: Codable, Equatable {
+    let perfume: PerfumeCard
     let id: Int
     let brand: String
     let perfumeName: String
@@ -165,7 +167,7 @@ enum PerfumeNotesLoader {
             }
         }
 
-        guard let id = perfume.id else {
+        guard let card = PerfumeCard(model: perfume) else {
             return nil
         }
 
@@ -183,7 +185,8 @@ enum PerfumeNotesLoader {
         }
 
         return PerfumeNotesResponse(
-            id: id,
+            perfume: card,
+            id: card.id,
             brand: perfume.brand.name,
             perfumeName: perfume.perfumeName,
             concentration: perfume.concentration,
@@ -234,11 +237,12 @@ enum PerfumeNotesLoader {
 
 extension Perfume {
     fileprivate init?(model: PerfumeModel) {
-        guard let id = model.id else {
+        guard let card = PerfumeCard(model: model) else {
             return nil
         }
 
-        self.id = id
+        self.id = card.id
+        self.perfume = card
 
         let brandName = model.brand.name.trimmingCharacters(in: .whitespacesAndNewlines)
         let perfumeName = model.perfumeName.trimmingCharacters(in: .whitespacesAndNewlines)

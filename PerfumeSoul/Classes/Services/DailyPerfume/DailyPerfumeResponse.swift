@@ -1,16 +1,13 @@
-//
-//  DailyPerfumeResponse.swift
-//  PerfumeSoul
-//
-//  Created by afon.com on 05.09.2026.
-//  Copyright © 2026 afon.com. All rights reserved.
-//
-
 import Foundation
 
-struct DailyPerfumeCandidateResponse: Decodable, Equatable {
-    let id: Int
-    let perfumeName: String
-    let brandName: String
+struct DailyPerfumeCandidateResponse: Decodable {
+    let perfume: PerfumeResponse
     let natalScore: Double
+
+    private enum CodingKeys: String, CodingKey { case natalScore }
+    init(from decoder: Decoder) throws {
+        perfume = try PerfumeResponse(from: decoder)
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        natalScore = try values.decode(Double.self, forKey: .natalScore)
+    }
 }

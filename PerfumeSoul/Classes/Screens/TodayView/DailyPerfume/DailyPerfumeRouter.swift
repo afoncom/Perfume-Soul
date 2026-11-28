@@ -9,7 +9,7 @@
 import UIKit
 
 protocol DailyPerfumeRouter {
-    @MainActor func showPerfumeDetailsScreen(perfume: SearchPerfumeItem)
+    @MainActor func showPerfumeDetailsScreen(perfume: Perfume)
 }
 
 final class DailyPerfumeRouterImpl {
@@ -29,7 +29,7 @@ final class DailyPerfumeRouterImpl {
 }
 
 extension DailyPerfumeRouterImpl: DailyPerfumeRouter {
-    @MainActor func showPerfumeDetailsScreen(perfume: SearchPerfumeItem) {
+    @MainActor func showPerfumeDetailsScreen(perfume: Perfume) {
         navigationController?.pushViewController(
             PerfumeDetailsModule.build(
                 perfume: perfume,

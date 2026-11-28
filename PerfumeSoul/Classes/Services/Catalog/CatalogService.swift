@@ -24,9 +24,10 @@ final class CatalogServiceImpl: CatalogService {
     }
 
     func perfumes(search: String, brandID: Int?, offset: Int) async throws -> CatalogPage {
-        try await requestManager.sendRequest(
+        let response: CatalogPageResponse = try await requestManager.sendRequest(
             request: CatalogPerfumesRequest(search: search, brandID: brandID, offset: offset)
         )
+        return CatalogPage(items: PerfumeStore().map(response.items), hasMore: response.hasMore)
     }
 }
 

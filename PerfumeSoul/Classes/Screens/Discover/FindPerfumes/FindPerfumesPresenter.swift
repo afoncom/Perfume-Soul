@@ -10,7 +10,7 @@ import Foundation
 
 protocol FindPerfumesPresenter {
     func searchTextChanged(_ searchText: String, for field: FindPerfumeField) async
-    func searchResultTapped(_ perfume: SearchPerfumeItem, for field: FindPerfumeField)
+    func searchResultTapped(_ perfume: Perfume, for field: FindPerfumeField)
     func cancelSearch()
     func removePerfume(for field: FindPerfumeField)
     func findSimilarPerfumesButtonTapped()
@@ -58,7 +58,7 @@ extension FindPerfumesPresenterImpl: FindPerfumesPresenter {
         }
     }
 
-    @MainActor func searchResultTapped(_ perfume: SearchPerfumeItem, for field: FindPerfumeField) {
+    @MainActor func searchResultTapped(_ perfume: Perfume, for field: FindPerfumeField) {
         cancelSearch()
         switch field {
         case .first:

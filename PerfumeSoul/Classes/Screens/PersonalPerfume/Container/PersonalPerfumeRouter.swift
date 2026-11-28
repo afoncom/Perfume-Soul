@@ -10,7 +10,7 @@ import UIKit
 
 protocol PersonalPerfumeRouter {
     func finishOnboarding()
-    @MainActor func showPerfumeDetailsScreen(perfume: SearchPerfumeItem)
+    @MainActor func showPerfumeDetailsScreen(perfume: Perfume)
 }
 
 final class PersonalPerfumeRouterImpl {
@@ -37,7 +37,7 @@ extension PersonalPerfumeRouterImpl: PersonalPerfumeRouter {
         onFinish?()
     }
 
-    @MainActor func showPerfumeDetailsScreen(perfume: SearchPerfumeItem) {
+    @MainActor func showPerfumeDetailsScreen(perfume: Perfume) {
         navigationController?.pushViewController(
             PerfumeDetailsModule.build(
                 perfume: perfume,

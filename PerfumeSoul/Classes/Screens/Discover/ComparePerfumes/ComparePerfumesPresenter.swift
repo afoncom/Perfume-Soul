@@ -10,7 +10,7 @@ import Foundation
 
 protocol ComparePerfumesPresenter {
     func searchTextChanged(_ searchText: String, for field: ComparePerfumeField) async
-    func searchResultTapped(_ perfume: SearchPerfumeItem, for field: ComparePerfumeField)
+    func searchResultTapped(_ perfume: Perfume, for field: ComparePerfumeField)
     func cancelSearch()
     func compareTapped() async
     func retryTapped() async
@@ -20,7 +20,7 @@ protocol ComparePerfumesPresenter {
 final class ComparePerfumesPresenterImpl {
     private let viewModel: ComparePerfumesViewModel
     private let router: ComparePerfumesRouter
-    private let comparePerfumeService: ComparePerfumeService
+    private let perfumeDetailsService: PerfumeDetailsService
     private let searchPerfumeService: SearchPerfumeService
     private let comparePerfumeSelectionService: ComparePerfumeSelectionService
     private let pageSize = 10
@@ -31,13 +31,13 @@ final class ComparePerfumesPresenterImpl {
     init(
         viewModel: ComparePerfumesViewModel,
         router: ComparePerfumesRouter,
-        comparePerfumeService: ComparePerfumeService,
+        perfumeDetailsService: PerfumeDetailsService,
         searchPerfumeService: SearchPerfumeService,
         comparePerfumeSelectionService: ComparePerfumeSelectionService
     ) {
         self.viewModel = viewModel
         self.router = router
-        self.comparePerfumeService = comparePerfumeService
+        self.perfumeDetailsService = perfumeDetailsService
         self.searchPerfumeService = searchPerfumeService
         self.comparePerfumeSelectionService = comparePerfumeSelectionService
     }
@@ -67,7 +67,7 @@ extension ComparePerfumesPresenterImpl: ComparePerfumesPresenter {
     }
 
     func searchResultTapped(
-        _ perfume: SearchPerfumeItem,
+        _ perfume: Perfume,
         for field: ComparePerfumeField
     ) {
         cancelSearch()
@@ -191,8 +191,8 @@ extension ComparePerfumesPresenterImpl {
         viewModel.errorMessage = nil
 
         do {
-            async let leftPerfume = comparePerfumeService.requestPerfume(perfumeID: selection.leftPerfumeID)
-            async let rightPerfume = comparePerfumeService.requestPerfume(perfumeID: selection.rightPerfumeID)
+            async let leftPerfume = perfumeDetailsService.requestPerfumeDetails(perfumeID: selection.leftPerfumeID)
+            async let rightPerfume = perfumeDetailsService.requestPerfumeDetails(perfumeID: selection.rightPerfumeID)
 
             let result = try await (leftPerfume, rightPerfume)
 

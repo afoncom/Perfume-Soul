@@ -25,6 +25,8 @@ extension PerfumeDetailsServiceImpl: PerfumeDetailsService {
             request: PerfumeDetailsRequest(perfumeID: perfumeID)
         )
 
-        return PerfumeDetails(response: response)
+        let details = PerfumeDetails(response: response)
+        PerfumeStore().save([details.perfume])
+        return details
     }
 }

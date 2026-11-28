@@ -2,7 +2,7 @@ import UIKit
 
 protocol RecommendedPerfumeRouter {
     @MainActor
-    func showPerfumeDetailsScreen(perfume: SearchPerfumeItem)
+    func showPerfumeDetailsScreen(perfume: Perfume)
 }
 
 final class RecommendedPerfumeRouterImpl {
@@ -22,7 +22,7 @@ final class RecommendedPerfumeRouterImpl {
 }
 
 extension RecommendedPerfumeRouterImpl: RecommendedPerfumeRouter {
-    @MainActor func showPerfumeDetailsScreen(perfume: SearchPerfumeItem) {
+    @MainActor func showPerfumeDetailsScreen(perfume: Perfume) {
         navigationController?.pushViewController(
             PerfumeDetailsModule.build(
                 perfume: perfume,

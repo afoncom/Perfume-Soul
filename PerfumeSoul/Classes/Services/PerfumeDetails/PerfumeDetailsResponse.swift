@@ -8,9 +8,7 @@
 import Foundation
 
 struct PerfumeDetailsResponse: Decodable {
-    let id: Int
-    let brand: String
-    let perfumeName: String
+    let perfume: PerfumeResponse
     let concentration: String?
     let fragranceFamily: String?
     let seasonProfile: String?
@@ -80,9 +78,7 @@ struct PerfumeDetailsResponse: Decodable {
     init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
 
-        self.id = try container.decode(Int.self, forKey: .id)
-        self.brand = try container.decode(String.self, forKey: .brand)
-        self.perfumeName = try container.decode(String.self, forKey: .perfumeName)
+        self.perfume = try PerfumeResponse(from: decoder)
         self.concentration = try container.decodeIfPresent(String.self, forKey: .concentration)
         self.fragranceFamily = try container.decodeIfPresent(String.self, forKey: .fragranceFamily)
         self.seasonProfile = try container.decodeIfPresent(String.self, forKey: .seasonProfile)

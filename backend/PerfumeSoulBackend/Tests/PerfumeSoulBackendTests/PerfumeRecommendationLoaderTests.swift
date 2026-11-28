@@ -5,9 +5,9 @@ import Vapor
 struct PerfumeRecommendationLoaderTests {
     @Test("Scoring and API note keys are independent of display language")
     func scoringUsesStableNoteKeys() async throws {
-        let candidate = PerfumeProfile(id: 2, perfumeName: "Candidate", brandName: "Brand", topNotes: ["Бергамот"])
-        let russian = PerfumeProfile(id: 1, perfumeName: "Source", brandName: "Brand", topNotes: ["Бергамот"])
-        let english = PerfumeProfile(id: 1, perfumeName: "Source", brandName: "Brand", topNotes: ["Bergamot"])
+        let candidate = PerfumeProfile(id: 2, perfumeName: "Candidate", brandName: "Brand", brandID: 1, topNotes: ["Бергамот"])
+        let russian = PerfumeProfile(id: 1, perfumeName: "Source", brandName: "Brand", brandID: 1, topNotes: ["Бергамот"])
+        let english = PerfumeProfile(id: 1, perfumeName: "Source", brandName: "Brand", brandID: 1, topNotes: ["Bergamot"])
         let ruResult = try await loadRecommendations(perfumeProfiles: [russian, candidate], selectedPerfumeIDs: [1])
         let enResult = try await loadRecommendations(perfumeProfiles: [english, candidate], selectedPerfumeIDs: [1])
         #expect(PerfumeRecommendationLoader.noteWeights(for: russian) == ["bergamot": 3])
@@ -27,6 +27,7 @@ struct PerfumeRecommendationLoaderTests {
                 id: id,
                 perfumeName: "Perfume \(id)",
                 brandName: "Brand",
+                brandID: 1,
                 longevityScore: nil,
                 sillageScore: nil,
                 concentration: nil,
@@ -69,6 +70,7 @@ struct PerfumeRecommendationLoaderTests {
             id: 1,
             perfumeName: "Perfume",
             brandName: "Brand",
+            brandID: 1,
             longevityScore: nil,
             sillageScore: nil,
             concentration: nil,
@@ -98,6 +100,7 @@ struct PerfumeRecommendationLoaderTests {
             id: 2,
             perfumeName: "Alpha",
             brandName: "A Brand",
+            brandID: 1,
             longevityScore: 7,
             sillageScore: 7,
             topNotes: ["Бергамот", "Лимон"],
@@ -109,6 +112,7 @@ struct PerfumeRecommendationLoaderTests {
             id: 3,
             perfumeName: "Beta",
             brandName: "B Brand",
+            brandID: 1,
             longevityScore: 7,
             sillageScore: 7,
             topNotes: ["Бергамот", "Лимон"],
@@ -120,6 +124,7 @@ struct PerfumeRecommendationLoaderTests {
             id: 4,
             perfumeName: "Gamma",
             brandName: "C Brand",
+            brandID: 1,
             longevityScore: 6,
             sillageScore: 6,
             topNotes: ["Бергамот"],
@@ -142,6 +147,7 @@ struct PerfumeRecommendationLoaderTests {
             id: 1,
             perfumeName: "Selected",
             brandName: "Brand",
+            brandID: 1,
             topNotes: ["Бергамот"],
             middleNotes: ["Жасмин"],
             baseNotes: ["Кедр"]
@@ -150,6 +156,7 @@ struct PerfumeRecommendationLoaderTests {
             id: 2,
             perfumeName: "Candidate",
             brandName: "Brand",
+            brandID: 1,
             topNotes: ["Бергамот"],
             middleNotes: ["Жасмин"],
             baseNotes: ["Кедр"]
@@ -171,6 +178,7 @@ struct PerfumeRecommendationLoaderTests {
             id: 1,
             perfumeName: "Selected",
             brandName: "Brand",
+            brandID: 1,
             topNotes: ["Бергамот"],
             noteDisplayNames: [
                 PerfumeRecommendationLoader.normalize("Бергамот"): "Bergamot"
@@ -180,6 +188,7 @@ struct PerfumeRecommendationLoaderTests {
             id: 2,
             perfumeName: "Candidate",
             brandName: "Brand",
+            brandID: 1,
             topNotes: ["Бергамот"]
         )
 
@@ -197,6 +206,7 @@ struct PerfumeRecommendationLoaderTests {
             id: 1,
             perfumeName: "First Requested",
             brandName: "Brand",
+            brandID: 1,
             topNotes: ["Бергамот"],
             noteDisplayNames: [
                 PerfumeRecommendationLoader.normalize("Бергамот"): "Bergamot First"
@@ -206,6 +216,7 @@ struct PerfumeRecommendationLoaderTests {
             id: 2,
             perfumeName: "Second Requested",
             brandName: "Brand",
+            brandID: 1,
             topNotes: ["Бергамот"],
             noteDisplayNames: [
                 PerfumeRecommendationLoader.normalize("Бергамот"): "Bergamot Second"
@@ -215,6 +226,7 @@ struct PerfumeRecommendationLoaderTests {
             id: 3,
             perfumeName: "Candidate",
             brandName: "Brand",
+            brandID: 1,
             topNotes: ["Бергамот"]
         )
 
@@ -240,6 +252,7 @@ struct PerfumeRecommendationLoaderTests {
             id: 1,
             perfumeName: "English Selected",
             brandName: "Brand",
+            brandID: 1,
             topNotes: ["Бергамот"],
             noteDisplayNames: [
                 PerfumeRecommendationLoader.normalize("Бергамот"): "Bergamot"
@@ -249,12 +262,14 @@ struct PerfumeRecommendationLoaderTests {
             id: 2,
             perfumeName: "Fallback Selected",
             brandName: "Brand",
+            brandID: 1,
             topNotes: ["Жасмин"]
         )
         let candidate = PerfumeProfile(
             id: 3,
             perfumeName: "Candidate",
             brandName: "Brand",
+            brandID: 1,
             topNotes: ["Бергамот", "Жасмин"]
         )
 
@@ -272,6 +287,7 @@ struct PerfumeRecommendationLoaderTests {
             id: 1,
             perfumeName: "Selected",
             brandName: "Brand",
+            brandID: 1,
             topNotes: ["Бергамот", "Ваниль", "Жасмин", "Кедр", "Мускус", "Роза"],
             noteDisplayNames: [
                 PerfumeRecommendationLoader.normalize("Бергамот"): "Bergamot",
@@ -286,6 +302,7 @@ struct PerfumeRecommendationLoaderTests {
             id: 2,
             perfumeName: "Candidate",
             brandName: "Brand",
+            brandID: 1,
             topNotes: ["Бергамот", "Ваниль", "Жасмин", "Кедр", "Мускус", "Роза"]
         )
 
@@ -304,24 +321,28 @@ struct PerfumeRecommendationLoaderTests {
             id: 1,
             perfumeName: "Selected",
             brandName: "Target",
+            brandID: 1,
             topNotes: ["Бергамот", "Лимон"]
         )
         let sameBrandFirstID = PerfumeProfile(
             id: 2,
             perfumeName: "Shared",
             brandName: "Alpha",
+            brandID: 1,
             topNotes: ["Бергамот"]
         )
         let sameBrandSecondID = PerfumeProfile(
             id: 3,
             perfumeName: "Shared",
             brandName: "Alpha",
+            brandID: 1,
             topNotes: ["Лимон"]
         )
         let laterBrand = PerfumeProfile(
             id: 4,
             perfumeName: "Another",
             brandName: "Beta",
+            brandID: 1,
             topNotes: ["Бергамот"],
             occasionProfile: "day"
         )
@@ -340,6 +361,7 @@ struct PerfumeRecommendationLoaderTests {
             id: 1,
             perfumeName: "Selected",
             brandName: "Brand",
+            brandID: 1,
             longevityScore: 7,
             sillageScore: 7,
             topNotes: ["Бергамот"],
@@ -350,6 +372,7 @@ struct PerfumeRecommendationLoaderTests {
             id: 2,
             perfumeName: "No Metadata",
             brandName: "Brand",
+            brandID: 1,
             longevityScore: 7,
             sillageScore: 7,
             topNotes: ["Бергамот"],
@@ -360,6 +383,7 @@ struct PerfumeRecommendationLoaderTests {
             id: 3,
             perfumeName: "With Mismatch",
             brandName: "Brand",
+            brandID: 1,
             longevityScore: 7,
             sillageScore: 7,
             topNotes: ["Бергамот"],
@@ -385,12 +409,14 @@ struct PerfumeRecommendationLoaderTests {
             id: 2,
             perfumeName: "Weaker",
             brandName: "Brand A",
+            brandID: 1,
             topNotes: ["Бергамот"]
         )
         let bestCandidate = PerfumeProfile(
             id: 3,
             perfumeName: "Best",
             brandName: "Brand B",
+            brandID: 1,
             longevityScore: 7,
             sillageScore: 7,
             topNotes: ["Бергамот", "Лимон"],
@@ -423,6 +449,7 @@ struct PerfumeRecommendationLoaderTests {
             id: 2,
             perfumeName: "Same Perfume",
             brandName: "Z Brand",
+            brandID: 1,
             longevityScore: 7,
             sillageScore: 7,
             topNotes: ["Бергамот", "Лимон"],
@@ -434,6 +461,7 @@ struct PerfumeRecommendationLoaderTests {
             id: 3,
             perfumeName: "Same Perfume",
             brandName: "A Brand",
+            brandID: 1,
             longevityScore: 7,
             sillageScore: 7,
             topNotes: ["Бергамот", "Лимон"],
@@ -466,6 +494,7 @@ struct PerfumeRecommendationLoaderTests {
             id: 2,
             perfumeName: "Unclassified",
             brandName: "Brand A",
+            brandID: 1,
             topNotes: ["Бергамот", "Лимон"],
             middleNotes: ["Жасмин"],
             baseNotes: ["Кедр"],
@@ -476,6 +505,7 @@ struct PerfumeRecommendationLoaderTests {
             id: 3,
             perfumeName: "Eligible",
             brandName: "Brand B",
+            brandID: 1,
             topNotes: ["Бергамот"],
             middleNotes: ["Жасмин"],
             baseNotes: ["Кедр"],
@@ -535,6 +565,7 @@ extension PerfumeRecommendationLoaderTests {
             id: id,
             perfumeName: "Selected",
             brandName: "Target Brand",
+            brandID: 1,
             longevityScore: 7,
             sillageScore: 7,
             topNotes: ["Бергамот", "Лимон"],

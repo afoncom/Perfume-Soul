@@ -7,7 +7,7 @@ import XCTest
 final class PerfumeDetailsPresenterTests: XCTestCase {
     func testRepeatedAppearanceDoesNotReloadDetails() async {
         let service = PerfumeDetailsServiceStub()
-        let viewModel = PerfumeDetailsViewModel(perfume: SearchPerfumeItem(id: 1, name: "Sauvage"))
+        let viewModel = PerfumeDetailsViewModel(perfume: Perfume(id: 1, name: "Sauvage"))
         let presenter = makePresenter(viewModel: viewModel, service: service)
 
         await presenter.onAppear()
@@ -23,7 +23,7 @@ final class PerfumeDetailsPresenterTests: XCTestCase {
     func testFailedDetailsShowAnError() async {
         let service = PerfumeDetailsServiceStub()
         service.shouldFail = true
-        let viewModel = PerfumeDetailsViewModel(perfume: SearchPerfumeItem(id: 1, name: "Sauvage"))
+        let viewModel = PerfumeDetailsViewModel(perfume: Perfume(id: 1, name: "Sauvage"))
 
         await makePresenter(viewModel: viewModel, service: service).onAppear()
 
@@ -36,7 +36,7 @@ final class PerfumeDetailsPresenterTests: XCTestCase {
     func testRetryRecoversDetailsAfterFailure() async {
         let service = PerfumeDetailsServiceStub()
         service.shouldFail = true
-        let viewModel = PerfumeDetailsViewModel(perfume: SearchPerfumeItem(id: 1, name: "Sauvage"))
+        let viewModel = PerfumeDetailsViewModel(perfume: Perfume(id: 1, name: "Sauvage"))
         let presenter = makePresenter(viewModel: viewModel, service: service)
         await presenter.onAppear()
 
@@ -63,7 +63,7 @@ final class PerfumeDetailsPresenterTests: XCTestCase {
         let manager = RequestManagerImpl(urlSession: session, baseURL: "https://photos.example")
         let loader = makeImageLoader(session: session, manager: manager)
         let details = PerfumeDetailsModule.build(
-            perfume: SearchPerfumeItem(id: 1, name: "Sauvage"), requestManager: manager, imageLoader: loader
+            perfume: Perfume(id: 1, name: "Sauvage"), requestManager: manager, imageLoader: loader
         )
         let window = show(details)
         defer { window.isHidden = true; window.rootViewController = nil }
@@ -74,7 +74,7 @@ final class PerfumeDetailsPresenterTests: XCTestCase {
         XCTAssertEqual(DetailsPhotoURLProtocol.state.count(for: "/perfumes/1/image"), 0)
 
         let card = UIHostingController(rootView: CatalogPerfumeImage(
-            perfume: CatalogPerfume(id: 1, name: "Sauvage", brand: "Dior", brandID: nil), loader: loader
+            perfume: Perfume(id: 1, name: "Sauvage", brand: "Dior", brandID: nil), loader: loader
         ).frame(width: 200, height: 200))
         window.rootViewController = card
         let catalogShowsPhoto = await containsPhoto(in: card.view)
@@ -89,11 +89,11 @@ final class PerfumeDetailsPresenterTests: XCTestCase {
         defer { session.invalidateAndCancel() }
         let manager = RequestManagerImpl(urlSession: session, baseURL: "https://photos.example")
         let loader = makeImageLoader(session: session, manager: manager)
-        let catalog = CatalogPerfume(id: 1, name: "Sauvage", brand: "Dior", brandID: nil)
+        let catalog = Perfume(id: 1, name: "Sauvage", brand: "Dior", brandID: nil)
         let warmedPhoto = try await loader.image(for: catalog)
         XCTAssertNotNil(warmedPhoto)
         let details = PerfumeDetailsModule.build(
-            perfume: SearchPerfumeItem(id: 1, name: "Sauvage"), requestManager: manager, imageLoader: loader
+            perfume: Perfume(id: 1, name: "Sauvage"), requestManager: manager, imageLoader: loader
         )
         let window = show(details)
         defer { window.isHidden = true; window.rootViewController = nil }
@@ -223,7 +223,7 @@ private final class PerfumeDetailsServiceStub: PerfumeDetailsService {
 
 private final class PerfumeDetailsCollectionStub: PerfumeCollectionService {
     func loadState() -> PerfumeCollectionState { .empty }
-    func save(_ perfume: PerfumeCollectionPerfume) { }
+    func save(_ perfume: Perfume, source: String?) { }
     func removeSavedPerfume(id: Int) { }
     func dislikePerfume(id: Int) { }
     func clearState() { }

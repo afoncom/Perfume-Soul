@@ -12,7 +12,7 @@ protocol RecommendedPerfumeService {
         calculation: ProfileCalculation,
         excludedPerfumeIDs: [Int],
         limit: Int
-    ) async throws -> [DailyPerfumeCandidateResponse]
+    ) async throws -> [DailyPerfumeCandidate]
 }
 
 final class RecommendedPerfumeServiceImpl {
@@ -28,14 +28,17 @@ extension RecommendedPerfumeServiceImpl: RecommendedPerfumeService {
         calculation: ProfileCalculation,
         excludedPerfumeIDs: [Int],
         limit: Int
-    ) async throws -> [DailyPerfumeCandidateResponse] {
-        try await requestManager.sendRequest(
+    ) async throws -> [DailyPerfumeCandidate] {
+        let responses: [DailyPerfumeCandidateResponse] = try await requestManager.sendRequest(
             request: RecommendedPerfumeRequest(
                 profile: DailyPerfumeProfile(calculation: calculation),
                 excludedPerfumeIDs: excludedPerfumeIDs,
                 limit: limit
             )
         )
+        let results = responses.map(DailyPerfumeCandidate.init(response:))
+        PerfumeStore().save(results.map(\.perfume))
+        return results
     }
 }
 

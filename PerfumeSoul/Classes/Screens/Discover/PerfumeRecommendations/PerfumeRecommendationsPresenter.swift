@@ -64,21 +64,6 @@ extension PerfumeRecommendationsPresenterImpl: PerfumeRecommendationsPresenter {
     }
 
     @MainActor func recommendationTapped(_ perfume: PerfumeRecommendation) {
-        let fullName: String
-
-        if perfume.perfumeName.localizedCaseInsensitiveContains(perfume.brandName), !perfume.brandName.isEmpty {
-            fullName = perfume.perfumeName
-        } else if perfume.brandName.isEmpty {
-            fullName = perfume.perfumeName
-        } else {
-            fullName = "\(perfume.brandName) \(perfume.perfumeName)"
-        }
-
-        router.showPerfumeDetailsScreen(
-            perfume: SearchPerfumeItem(
-                id: perfume.id,
-                name: fullName
-            )
-        )
+        router.showPerfumeDetailsScreen(perfume: perfume.perfume)
     }
 }

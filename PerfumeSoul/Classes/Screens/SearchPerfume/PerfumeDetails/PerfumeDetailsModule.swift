@@ -9,7 +9,7 @@ import SwiftUI
 
 final class PerfumeDetailsModule {
     @MainActor static func build(
-        perfume: SearchPerfumeItem,
+        perfume: Perfume,
         requestManager: RequestManager,
         imageLoader: PerfumeImageLoader
     ) -> UIViewController {

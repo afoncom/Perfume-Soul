@@ -74,7 +74,7 @@ extension PersonalPerfumePresenterImpl: PersonalPerfumePresenter {
 
     @MainActor func perfumeTapped(_ perfume: PersonalPerfumeItem) {
         router.showPerfumeDetailsScreen(
-            perfume: SearchPerfumeItem(id: perfume.id, name: perfume.subtitle)
+            perfume: perfume.perfume
         )
     }
 }
@@ -127,7 +127,7 @@ extension PersonalPerfumePresenterImpl {
         )
     }
 
-    private func makeSections(perfumes: [PersonalPerfumeResponse]) -> [PersonalPerfumeSection] {
+    private func makeSections(perfumes: [PersonalPerfumeRecommendation]) -> [PersonalPerfumeSection] {
         PersonalPerfumeMarketSegment.allCases.compactMap { segment in
             let segmentPerfumes = perfumes.filter { $0.marketSegment == segment }
             guard !segmentPerfumes.isEmpty else {
@@ -138,9 +138,7 @@ extension PersonalPerfumePresenterImpl {
                 title: title(for: segment),
                 perfumes: segmentPerfumes.map { perfume in
                     PersonalPerfumeItem(
-                        id: perfume.id,
-                        name: perfume.brandName,
-                        subtitle: perfume.perfumeName,
+                        perfume: perfume.perfume,
                         matchPercentage: perfume.matchPercentage
                     )
                 },

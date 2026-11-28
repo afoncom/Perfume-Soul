@@ -244,7 +244,7 @@ final class ProfilePresenterTests: XCTestCase {
 
     private func makeStorage<State: StorableViewState>() -> ViewStateStorage<State> {
         ViewStateStorage(
-            userDefaults: .standard,
+            userDefaults: UserDefaults(suiteName: "tests.cards.\(UUID().uuidString)")!,
             storableKey: "tests.profile.\(UUID().uuidString)"
         )
     }
@@ -339,7 +339,7 @@ private final class QuizProgressServiceMock: QuizProgressService {
 
 private final class PerfumeCollectionServiceMock: PerfumeCollectionService {
     func loadState() -> PerfumeCollectionState { .empty }
-    func save(_ perfume: PerfumeCollectionPerfume) { }
+    func save(_ perfume: Perfume, source: String?) { }
     func removeSavedPerfume(id: Int) { }
     func dislikePerfume(id: Int) { }
     func clearState() { }

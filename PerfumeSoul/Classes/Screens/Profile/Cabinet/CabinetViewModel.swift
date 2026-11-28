@@ -11,7 +11,7 @@ import Observation
 enum CabinetViewState: Equatable {
     case loading
     case empty
-    case content([PerfumeCollectionPerfume])
+    case content([Perfume])
 }
 
 @Observable final class CabinetViewModel {

@@ -58,6 +58,12 @@ let project = Project(
     ],
     schemes: [
         .scheme(
+            name: "PerfumeSoulTests",
+            shared: true,
+            buildAction: .buildAction(targets: ["PerfumeSoul", "PerfumeSoulTests"]),
+            testAction: .targets(["PerfumeSoulTests"], configuration: .debug)
+        ),
+        .scheme(
             name: "PerfumeSoul-Local",
             shared: true,
             buildAction: .buildAction(targets: ["PerfumeSoul"]),

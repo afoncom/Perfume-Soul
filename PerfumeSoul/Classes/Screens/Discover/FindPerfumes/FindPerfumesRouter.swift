@@ -9,7 +9,7 @@
 import UIKit
 
 protocol FindPerfumesRouter {
-    func showPerfumeRecommendationsScreen(selectedPerfumes: [SearchPerfumeItem])
+    func showPerfumeRecommendationsScreen(selectedPerfumes: [Perfume])
 }
 
 final class FindPerfumesRouterImpl {
@@ -29,7 +29,7 @@ final class FindPerfumesRouterImpl {
 }
 
 extension FindPerfumesRouterImpl: FindPerfumesRouter {
-    func showPerfumeRecommendationsScreen(selectedPerfumes: [SearchPerfumeItem]) {
+    func showPerfumeRecommendationsScreen(selectedPerfumes: [Perfume]) {
         navigationController?.pushViewController(
             PerfumeRecommendationsModule.build(
                 navigationController: navigationController,

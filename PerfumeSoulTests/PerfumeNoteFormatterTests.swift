@@ -33,7 +33,7 @@ final class PerfumeNoteFormatterTests: XCTestCase {
             let recommendedNotes = PerfumeRecommendation(
                 response: recommendations, languageCode: language, bundle: localizationBundle
             ).matchingNotes
-            let personalNotes = personal.localizedMatchingNotes(languageCode: language, bundle: localizationBundle)
+            let personalNotes = PersonalPerfumeRecommendation(response: personal).localizedMatchingNotes(languageCode: language, bundle: localizationBundle)
             XCTAssertEqual(detailNotes, [expected, "Редкая нота"])
             XCTAssertEqual(recommendedNotes, detailNotes)
             XCTAssertEqual(personalNotes, [expected])
@@ -50,7 +50,7 @@ final class PerfumeNoteFormatterTests: XCTestCase {
         {"key":"note:99","name":"Редкая нота","language":"ru"}]}
         """
         let response = try JSONDecoder().decode(PerfumeDetailsResponse.self, from: Data(json.utf8))
-        let viewModel = PerfumeDetailsViewModel(perfume: SearchPerfumeItem(id: 1, name: "Perfume"))
+        let viewModel = PerfumeDetailsViewModel(perfume: Perfume(id: 1, name: "Perfume"))
         viewModel.perfumeDetails = PerfumeDetails(response: response, languageCode: "en", bundle: localizationBundle)
         XCTAssertTrue(viewModel.hasLocalizedNotes)
         XCTAssertEqual(viewModel.noteRows.first?.notes, "Bergamot, Blonde Woods, Редкая нота")
@@ -73,7 +73,7 @@ final class PerfumeNoteFormatterTests: XCTestCase {
         "topNotes":["Бергамот"],"middleNotes":[],"baseNotes":[],"topNoteKeys":["bergamot"]}
         """
         let response = try JSONDecoder().decode(PerfumeDetailsResponse.self, from: Data(json.utf8))
-        let viewModel = PerfumeDetailsViewModel(perfume: SearchPerfumeItem(id: 1, name: "Perfume"))
+        let viewModel = PerfumeDetailsViewModel(perfume: Perfume(id: 1, name: "Perfume"))
         viewModel.perfumeDetails = PerfumeDetails(response: response, languageCode: "en", bundle: localizationBundle)
         XCTAssertTrue(viewModel.hasLocalizedNotes)
         XCTAssertEqual(viewModel.noteRows.first?.notes, "Bergamot")
@@ -86,7 +86,7 @@ final class PerfumeNoteFormatterTests: XCTestCase {
             "topNotes":["Unknown"],"middleNotes":[],"baseNotes":[]\(extraFields)}
             """
             let response = try JSONDecoder().decode(PerfumeDetailsResponse.self, from: Data(json.utf8))
-            let viewModel = PerfumeDetailsViewModel(perfume: SearchPerfumeItem(id: 1, name: "Perfume"))
+            let viewModel = PerfumeDetailsViewModel(perfume: Perfume(id: 1, name: "Perfume"))
             viewModel.perfumeDetails = PerfumeDetails(response: response, languageCode: "en", bundle: localizationBundle)
             XCTAssertFalse(viewModel.hasLocalizedNotes)
             XCTAssertTrue(viewModel.noteRows.isEmpty)

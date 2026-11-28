@@ -2,15 +2,15 @@ import SwiftUI
 import UIKit
 
 struct CatalogPerfumeList: UIViewRepresentable {
-    let perfumes: [CatalogPerfume]
+    let perfumes: [Perfume]
     let savedIDs: Set<Int>
     let columns: Int
     let imageLoader: PerfumeImageLoader
     let isLoadingMore: Bool
     let errorMessage: String?
-    let onOpen: (CatalogPerfume) -> Void
-    let onSave: (CatalogPerfume) -> Void
-    let onAppear: (CatalogPerfume) -> Void
+    let onOpen: (Perfume) -> Void
+    let onSave: (Perfume) -> Void
+    let onAppear: (Perfume) -> Void
     let onRetry: () -> Void
 
     func makeCoordinator() -> Coordinator { Coordinator(self) }

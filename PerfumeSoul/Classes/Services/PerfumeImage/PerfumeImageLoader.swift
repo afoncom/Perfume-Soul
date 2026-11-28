@@ -38,7 +38,7 @@ final class PerfumeImageLoader {
         memory.object(forKey: url as NSURL)
     }
 
-    func cachedImage(for perfume: CatalogPerfume) -> UIImage? {
+    func cachedImage(for perfume: Perfume) -> UIImage? {
         cachedImage(for: perfume.id, imageURL: perfume.imageURL)
     }
 
@@ -49,7 +49,7 @@ final class PerfumeImageLoader {
         return cachedImage(for: url)
     }
 
-    func image(for perfume: CatalogPerfume) async throws -> UIImage? {
+    func image(for perfume: Perfume) async throws -> UIImage? {
         try await image(for: perfume.id, imageURL: perfume.imageURL)
     }
 

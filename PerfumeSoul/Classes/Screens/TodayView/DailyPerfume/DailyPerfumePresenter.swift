@@ -18,7 +18,7 @@ protocol DailyPerfumePresenter {
     func dismissCurrentPerfume()
     func retry() async
     @MainActor
-    func perfumeTapped(_ perfume: DailyPerfumeSummary)
+    func perfumeTapped(_ perfume: Perfume)
 }
 
 final class DailyPerfumePresenterImpl {
@@ -87,14 +87,7 @@ extension DailyPerfumePresenterImpl: DailyPerfumePresenter {
     func saveCurrentPerfume() {
         mutateCurrentPerfume(
             { _, perfume in
-                self.collectionService.save(
-                    PerfumeCollectionPerfume(
-                        id: perfume.id,
-                        perfumeName: perfume.perfumeName,
-                        brandName: perfume.brandName,
-                        source: .dailyPerfume
-                    )
-                )
+                self.collectionService.save(perfume, source: "dailyPerfume")
             },
             reaction: .saved
         )
@@ -115,9 +108,9 @@ extension DailyPerfumePresenterImpl: DailyPerfumePresenter {
     }
 
     @MainActor
-    func perfumeTapped(_ perfume: DailyPerfumeSummary) {
+    func perfumeTapped(_ perfume: Perfume) {
         router.showPerfumeDetailsScreen(
-            perfume: SearchPerfumeItem(id: perfume.id, name: perfume.perfumeName)
+            perfume: perfume
         )
     }
 }
@@ -176,15 +169,11 @@ extension DailyPerfumePresenterImpl {
                 return
             }
 
-            let perfume = DailyPerfumeSummary(
-                id: candidate.id,
-                perfumeName: candidate.perfumeName,
-                brandName: candidate.brandName
-            )
+            let perfume = candidate.perfume
             state.currentPerfume = perfume
             state.currentReaction = .pending
             appendUnique(perfume.id, to: &state.shownPerfumeIDs)
-            state.lastShownBrand = perfume.brandName
+            state.lastShownBrand = perfume.brand
             stateStorage.saveState(state)
 
             setState(.content(perfume, .pending))
@@ -257,7 +246,7 @@ extension DailyPerfumePresenterImpl {
     private func requestCandidates(
         profileCalculation: ProfileCalculation,
         state: DailyPerfumeState
-    ) async throws -> [DailyPerfumeCandidateResponse] {
+    ) async throws -> [DailyPerfumeCandidate] {
         try await service.requestCandidates(
             calculation: profileCalculation,
             excludedPerfumeIDs: excludedPerfumeIDs(from: state),
@@ -278,7 +267,7 @@ extension DailyPerfumePresenterImpl {
 
     @MainActor
     private func mutateCurrentPerfume(
-        _ mutation: (inout DailyPerfumeState, DailyPerfumeSummary) -> Void,
+        _ mutation: (inout DailyPerfumeState, Perfume) -> Void,
         reaction: DailyPerfumeReaction
     ) {
         guard
