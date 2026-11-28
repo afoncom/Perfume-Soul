@@ -32,7 +32,7 @@ extension DailyPerfumeServiceImpl: DailyPerfumeService {
     ) async throws -> [DailyPerfumeCandidate] {
         let responses: [DailyPerfumeCandidateResponse] = try await requestManager.sendRequest(
             request: DailyPerfumeRequest(
-                profile: DailyPerfumeProfile(calculation: calculation),
+                profile: PerfumeMatchingProfile(calculation: calculation),
                 excludedPerfumeIDs: excludedPerfumeIDs,
                 lastShownBrand: lastShownBrand,
                 limit: limit

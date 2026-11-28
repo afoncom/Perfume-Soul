@@ -203,7 +203,7 @@ private struct PersonalPerfumeCollectionSection: View {
     let section: PersonalPerfumeSection
     let index: Int
     let imageLoader: PerfumeImageLoader
-    let onSelect: (PersonalPerfumeItem) -> Void
+    let onSelect: (PersonalPerfumeRecommendation) -> Void
 
     @State private var visiblePerfumeID: Int?
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -301,7 +301,7 @@ private struct PersonalPerfumeCollectionSection: View {
 }
 
 private struct PersonalPerfumeCard: View {
-    let perfume: PersonalPerfumeItem
+    let perfume: PersonalPerfumeRecommendation
     let imageLoader: PerfumeImageLoader
     let onSelect: () -> Void
 
@@ -318,12 +318,12 @@ private struct PersonalPerfumeCard: View {
                     .accessibilityHidden(true)
 
                 VStack(alignment: .leading, spacing: 7) {
-                    Text(perfume.name.uppercased())
+                    Text(perfume.perfume.brand.uppercased())
                         .font(.caption.weight(.medium))
                         .tracking(0.8)
                         .foregroundStyle(Color(.descriptionText))
 
-                    Text(perfume.subtitle)
+                    Text(perfume.perfume.name)
                         .font(.title3.weight(.medium))
                         .tracking(-0.3)
                 }
@@ -351,7 +351,7 @@ private struct PersonalPerfumeCard: View {
         .buttonStyle(PersonalPerfumeCardStyle())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(
-            "\(perfume.name), \(perfume.subtitle), \(L10n.PersonalPerfume.matchFormat(perfume.matchPercentage))"
+            "\(perfume.perfume.brand), \(perfume.perfume.name), \(L10n.PersonalPerfume.matchFormat(perfume.matchPercentage))"
         )
         .accessibilityHint(L10n.PersonalPerfume.openDetailsHint)
     }

@@ -89,11 +89,11 @@ private final class OfflineCardNetwork: CatalogService, SearchPerfumeService, Pe
         requests += 1
         throw URLError(.notConnectedToInternet)
     }
-    func perfumes(search: String, brandID: Int?, offset: Int) async throws -> CatalogPage {
+    func perfumes(search: String, brandID: Int?, offset: Int) async throws -> PerfumePage {
         requests += 1
         throw URLError(.notConnectedToInternet)
     }
-    func requestPerfumes(searchText: String, offset: Int, limit: Int) async throws -> SearchPerfumePage {
+    func requestPerfumes(searchText: String, offset: Int, limit: Int) async throws -> PerfumePage {
         requests += 1
         throw URLError(.notConnectedToInternet)
     }

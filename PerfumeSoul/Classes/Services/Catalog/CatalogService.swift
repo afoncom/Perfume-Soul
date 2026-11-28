@@ -9,7 +9,7 @@ import Foundation
 
 protocol CatalogService {
     func brands() async throws -> [CatalogBrand]
-    func perfumes(search: String, brandID: Int?, offset: Int) async throws -> CatalogPage
+    func perfumes(search: String, brandID: Int?, offset: Int) async throws -> PerfumePage
 }
 
 final class CatalogServiceImpl: CatalogService {
@@ -23,11 +23,11 @@ final class CatalogServiceImpl: CatalogService {
         try await requestManager.sendRequest(request: CatalogBrandsRequest())
     }
 
-    func perfumes(search: String, brandID: Int?, offset: Int) async throws -> CatalogPage {
-        let response: CatalogPageResponse = try await requestManager.sendRequest(
+    func perfumes(search: String, brandID: Int?, offset: Int) async throws -> PerfumePage {
+        let response: PerfumePageResponse = try await requestManager.sendRequest(
             request: CatalogPerfumesRequest(search: search, brandID: brandID, offset: offset)
         )
-        return CatalogPage(items: PerfumeStore().map(response.items), hasMore: response.hasMore)
+        return PerfumePage(items: PerfumeStore().map(response.items), hasMore: response.hasMore)
     }
 }
 

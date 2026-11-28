@@ -13,7 +13,7 @@ final class DailyPerfumeRequestTests: XCTestCase {
             elementBalance: ElementBalance(fire: 10, earth: 20, air: 30, water: 40)
         )
         let request = DailyPerfumeRequest(
-            profile: DailyPerfumeProfile(calculation: calculation),
+            profile: PerfumeMatchingProfile(calculation: calculation),
             excludedPerfumeIDs: [],
             lastShownBrand: nil,
             limit: 1

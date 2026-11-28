@@ -21,6 +21,8 @@ final class PersonalPerfumePresenterTests: XCTestCase {
         }
 
         XCTAssertEqual(sections.first?.perfumes.first?.id, 42)
+        XCTAssertEqual(sections.first?.perfumes.first?.marketSegment, .luxury)
+        XCTAssertEqual(sections.first?.perfumes.first?.matchingNoteKeys, ["bergamot"])
     }
 
     @MainActor
@@ -37,7 +39,7 @@ final class PersonalPerfumePresenterTests: XCTestCase {
         )
 
         presenter.perfumeTapped(
-            PersonalPerfumeItem(perfume: Perfume(id: 42, name: "Test Perfume", brand: "Test Brand"), matchPercentage: 95)
+            PersonalPerfumeRecommendation(perfume: Perfume(id: 42, name: "Test Perfume", brand: "Test Brand"), marketSegment: .luxury, matchPercentage: 95, longevityScore: nil, sillageScore: nil)
         )
 
         XCTAssertEqual(router.shownPerfume, Perfume(id: 42, name: "Test Perfume", brand: "Test Brand"))
@@ -52,8 +54,8 @@ private final class PersonalPerfumeRouterMock: PersonalPerfumeRouter {
 }
 
 private final class PersonalPerfumeServiceMock: PersonalPerfumeService {
-    func requestPersonalPerfumes(profile: PersonalPerfumeProfileRequest) async throws -> [PersonalPerfumeRecommendation] {
-        [PersonalPerfumeRecommendation(perfume: Perfume(id: 42, name: "Test Perfume", brand: "Test Brand"), marketSegment: .luxury, matchPercentage: 95, longevityScore: nil, sillageScore: nil)]
+    func requestPersonalPerfumes(profile: PerfumeMatchingProfile) async throws -> [PersonalPerfumeRecommendation] {
+        [PersonalPerfumeRecommendation(perfume: Perfume(id: 42, name: "Test Perfume", brand: "Test Brand"), marketSegment: .luxury, matchPercentage: 95, longevityScore: nil, sillageScore: nil, matchingNoteKeys: ["bergamot"])]
     }
 }
 

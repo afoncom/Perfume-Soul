@@ -7,7 +7,7 @@
 //
 
 protocol PersonalPerfumeService {
-    func requestPersonalPerfumes(profile: PersonalPerfumeProfileRequest) async throws -> [PersonalPerfumeRecommendation]
+    func requestPersonalPerfumes(profile: PerfumeMatchingProfile) async throws -> [PersonalPerfumeRecommendation]
 }
 
 final class PersonalPerfumeServiceImpl {
@@ -19,7 +19,7 @@ final class PersonalPerfumeServiceImpl {
 }
 
 extension PersonalPerfumeServiceImpl: PersonalPerfumeService {
-    func requestPersonalPerfumes(profile: PersonalPerfumeProfileRequest) async throws -> [PersonalPerfumeRecommendation] {
+    func requestPersonalPerfumes(profile: PerfumeMatchingProfile) async throws -> [PersonalPerfumeRecommendation] {
         let responses: [PersonalPerfumeResponse] = try await requestManager.sendRequest(
             request: PersonalPerfumeRequest(profile: profile)
         )

@@ -24,8 +24,8 @@ final class PerfumeCardTests: XCTestCase {
         let wrapper = "{\"perfume\":\(card)}"
         let page = "{\"items\":[\(wrapper)],\"hasMore\":false}"
         let decoder = JSONDecoder()
-        let catalog = try decoder.decode(CatalogPageResponse.self, from: Data(page.utf8))
-        let search = try decoder.decode(SearchPerfumePageResponse.self, from: Data(page.utf8))
+        let catalog = try decoder.decode(PerfumePageResponse.self, from: Data(page.utf8))
+        let search = try decoder.decode(PerfumePageResponse.self, from: Data(page.utf8))
         let similarJSON = "{\"perfume\":\(card),\"matchingNotes\":[],\"matchPercentage\":92}"
         let similar = try decoder.decode(PerfumeRecommendationResponse.self, from: Data(similarJSON.utf8))
         let personalJSON = "{\"perfume\":\(card),\"marketSegment\":\"daily\",\"matchPercentage\":92}"

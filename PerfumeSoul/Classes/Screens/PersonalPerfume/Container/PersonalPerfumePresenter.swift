@@ -16,7 +16,7 @@ protocol PersonalPerfumePresenter {
     func retryButtonTapped() async
     func skipButtonTapped()
     func continueButtonTapped()
-    @MainActor func perfumeTapped(_ perfume: PersonalPerfumeItem)
+    @MainActor func perfumeTapped(_ perfume: PersonalPerfumeRecommendation)
 }
 
 final class PersonalPerfumePresenterImpl {
@@ -72,7 +72,7 @@ extension PersonalPerfumePresenterImpl: PersonalPerfumePresenter {
         router.finishOnboarding()
     }
 
-    @MainActor func perfumeTapped(_ perfume: PersonalPerfumeItem) {
+    @MainActor func perfumeTapped(_ perfume: PersonalPerfumeRecommendation) {
         router.showPerfumeDetailsScreen(
             perfume: perfume.perfume
         )
@@ -94,7 +94,7 @@ extension PersonalPerfumePresenterImpl {
 
         do {
             let perfumes = try await service.requestPersonalPerfumes(
-                profile: makeProfileRequest(profileCalculation: profileCalculation)
+                profile: PerfumeMatchingProfile(calculation: profileCalculation)
             )
             let topPerfumeIDs = perfumes.map(\.id)
             if topStorage.loadPerfumeIDs() != topPerfumeIDs {
@@ -113,20 +113,6 @@ extension PersonalPerfumePresenterImpl {
         }
     }
 
-    private func makeProfileRequest(profileCalculation: ProfileCalculation) -> PersonalPerfumeProfileRequest {
-        PersonalPerfumeProfileRequest(
-            sun: profileCalculation.natalChart.sun.sign.rawValue,
-            moon: profileCalculation.natalChart.moon.sign.rawValue,
-            ascendant: profileCalculation.natalChart.ascendant.sign.rawValue,
-            elementBalance: PersonalPerfumeElementBalanceRequest(
-                fire: profileCalculation.elementBalance.fire,
-                earth: profileCalculation.elementBalance.earth,
-                air: profileCalculation.elementBalance.air,
-                water: profileCalculation.elementBalance.water
-            )
-        )
-    }
-
     private func makeSections(perfumes: [PersonalPerfumeRecommendation]) -> [PersonalPerfumeSection] {
         PersonalPerfumeMarketSegment.allCases.compactMap { segment in
             let segmentPerfumes = perfumes.filter { $0.marketSegment == segment }
@@ -136,12 +122,7 @@ extension PersonalPerfumePresenterImpl {
 
             return PersonalPerfumeSection(
                 title: title(for: segment),
-                perfumes: segmentPerfumes.map { perfume in
-                    PersonalPerfumeItem(
-                        perfume: perfume.perfume,
-                        matchPercentage: perfume.matchPercentage
-                    )
-                },
+                perfumes: segmentPerfumes,
                 description: description(for: segment)
             )
         }

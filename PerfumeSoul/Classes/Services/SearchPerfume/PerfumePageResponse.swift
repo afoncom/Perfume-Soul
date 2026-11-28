@@ -1,6 +1,6 @@
 import Foundation
 
-struct SearchPerfumePageResponse: Decodable {
+struct PerfumePageResponse: Decodable {
     let items: [PerfumeResponse]
     let hasMore: Bool
 }

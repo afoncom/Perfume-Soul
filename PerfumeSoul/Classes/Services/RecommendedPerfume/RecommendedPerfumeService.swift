@@ -31,7 +31,7 @@ extension RecommendedPerfumeServiceImpl: RecommendedPerfumeService {
     ) async throws -> [DailyPerfumeCandidate] {
         let responses: [DailyPerfumeCandidateResponse] = try await requestManager.sendRequest(
             request: RecommendedPerfumeRequest(
-                profile: DailyPerfumeProfile(calculation: calculation),
+                profile: PerfumeMatchingProfile(calculation: calculation),
                 excludedPerfumeIDs: excludedPerfumeIDs,
                 limit: limit
             )
@@ -43,7 +43,7 @@ extension RecommendedPerfumeServiceImpl: RecommendedPerfumeService {
 }
 
 private struct RecommendedPerfumeRequest: Request {
-    let profile: DailyPerfumeProfile
+    let profile: PerfumeMatchingProfile
     let excludedPerfumeIDs: [Int]
     let limit: Int
     let path = "/recommended-perfumes/candidates"
@@ -51,25 +51,12 @@ private struct RecommendedPerfumeRequest: Request {
 
     var httpBody: Data? {
         try? JSONEncoder().encode(
-            Body(
-                sun: profile.sun,
-                moon: profile.moon,
-                ascendant: profile.ascendant,
-                elementBalance: profile.elementBalance,
+            PerfumeCandidatesRequestBody(
+                profile: profile,
                 excludedPerfumeIDs: excludedPerfumeIDs,
                 lastShownBrand: nil,
                 limit: limit
             )
         )
-    }
-
-    private struct Body: Encodable {
-        let sun: String
-        let moon: String
-        let ascendant: String
-        let elementBalance: DailyPerfumeElementBalance
-        let excludedPerfumeIDs: [Int]
-        let lastShownBrand: String?
-        let limit: Int
     }
 }

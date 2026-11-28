@@ -11,7 +11,7 @@ protocol SearchPerfumeService {
         searchText: String,
         offset: Int,
         limit: Int
-    ) async throws -> SearchPerfumePage
+    ) async throws -> PerfumePage
 
     func recordUnfoundSearch(
         query: String,
@@ -38,8 +38,8 @@ extension SearchPerfumeServiceImpl: SearchPerfumeService {
         searchText: String,
         offset: Int,
         limit: Int
-    ) async throws -> SearchPerfumePage {
-        let response: SearchPerfumePageResponse = try await requestManager.sendRequest(
+    ) async throws -> PerfumePage {
+        let response: PerfumePageResponse = try await requestManager.sendRequest(
             request: SearchPerfumeRequest(
                 searchText: searchText,
                 offset: offset,
@@ -47,7 +47,7 @@ extension SearchPerfumeServiceImpl: SearchPerfumeService {
             )
         )
 
-        return SearchPerfumePage(
+        return PerfumePage(
             items: PerfumeStore().map(response.items),
             hasMore: response.hasMore
         )

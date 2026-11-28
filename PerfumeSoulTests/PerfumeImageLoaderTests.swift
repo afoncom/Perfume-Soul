@@ -120,7 +120,7 @@ final class PerfumeImageLoaderTests: XCTestCase {
             {"id":3,"name":"Three","brand":"Brand","imageURL":"https://example.com/3.png"}
         ],"hasMore":false}
         """.utf8)
-        let page = try JSONDecoder().decode(CatalogPageResponse.self, from: data)
+        let page = try JSONDecoder().decode(PerfumePageResponse.self, from: data)
         XCTAssertNil(page.items[0].imageURL)
         XCTAssertNil(page.items[1].imageURL)
         XCTAssertEqual(page.items[2].imageURL?.absoluteString, "https://example.com/3.png")
