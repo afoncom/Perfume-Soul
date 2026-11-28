@@ -10,7 +10,7 @@ import UIKit
 import CoreData
 
 protocol DiscoverRouter {
-    func showFindPerfumesScreen()
+    func showSimilarPerfumeSelectionScreen()
     func showComparePerfumesScreen()
     func showQuizOfTheDayScreen()
 }
@@ -38,9 +38,9 @@ final class DiscoverRouterImpl {
 }
 
 extension DiscoverRouterImpl: DiscoverRouter {
-    func showFindPerfumesScreen() {
+    func showSimilarPerfumeSelectionScreen() {
         navigationController?.pushViewController(
-            FindPerfumesModule.build(
+            SimilarPerfumeSelectionModule.build(
                 navigationController: navigationController,
                 requestManager: requestManager,
                 imageLoader: imageLoader

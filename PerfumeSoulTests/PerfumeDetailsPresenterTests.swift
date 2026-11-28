@@ -212,7 +212,7 @@ private final class PerfumeDetailsServiceStub: PerfumeDetailsService {
     var shouldFail = false
     private(set) var requests = 0
 
-    func requestPerfumeDetails(perfumeID: Int) async throws -> PerfumeDetails {
+    func fetchPerfumeDetails(perfumeID: Int) async throws -> PerfumeDetails {
         requests += 1
         if shouldFail { throw URLError(.timedOut) }
         let response = try JSONDecoder().decode(PerfumeDetailsResponse.self, from: Data(DetailsPhotoState.notes.utf8))

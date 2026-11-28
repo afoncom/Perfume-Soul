@@ -8,7 +8,7 @@
 import Foundation
 
 protocol PerfumeDetailsService {
-    func requestPerfumeDetails(perfumeID: Int) async throws -> PerfumeDetails
+    func fetchPerfumeDetails(perfumeID: Int) async throws -> PerfumeDetails
 }
 
 final class PerfumeDetailsServiceImpl {
@@ -20,7 +20,7 @@ final class PerfumeDetailsServiceImpl {
 }
 
 extension PerfumeDetailsServiceImpl: PerfumeDetailsService {
-    func requestPerfumeDetails(perfumeID: Int) async throws -> PerfumeDetails {
+    func fetchPerfumeDetails(perfumeID: Int) async throws -> PerfumeDetails {
         let response: PerfumeDetailsResponse = try await requestManager.sendRequest(
             request: PerfumeDetailsRequest(perfumeID: perfumeID)
         )

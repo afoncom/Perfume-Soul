@@ -57,7 +57,7 @@ extension QuizOfTheDayPresenterImpl: QuizOfTheDayPresenter {
             let version: QuizOfTheDayQuestion.SetVersion = storedState?.quizDayKey == todayKey
                 ? storedState?.questionSetVersion ?? .legacy
                 : (todayKey >= "2026-12-01" ? .calendar : .bank)
-            let questions = try await service.requestQuizOfTheDayQuestions(
+            let questions = try await service.fetchDailyQuizQuestions(
                 version: version,
                 dayKey: version == .calendar ? todayKey : nil
             )

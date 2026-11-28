@@ -212,6 +212,6 @@ private final class NotificationProfileStub: ProfileService {
 
     func saveProfile(_ profile: Profile) { }
     func replaceProfile(_ profile: Profile) async { }
-    func fetchProfile() async -> Profile? { profile }
+    func loadProfile() async -> Profile? { profile }
     func deleteProfile(_ profile: Profile) async { }
 }

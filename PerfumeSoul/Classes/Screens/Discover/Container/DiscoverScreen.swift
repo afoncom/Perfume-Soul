@@ -75,7 +75,7 @@ struct DiscoverScreen: View {
                 .foregroundStyle(Color(.descriptionText))
                 .lineSpacing(4)
             PerfumePrimaryButton(title: L10n.Discover.Compare.openButton) {
-                presenter.comparePerfumesButtonTab()
+                presenter.comparePerfumesTapped()
             }
         }
     }
@@ -102,7 +102,7 @@ struct DiscoverScreen: View {
                 .foregroundStyle(Color(.descriptionText))
                 .lineSpacing(4)
             PerfumePrimaryButton(title: L10n.Discover.FindSimilar.button) {
-                presenter.findPerfumesButtonTab()
+                presenter.similarPerfumeSelectionTapped()
             }
         }
     }

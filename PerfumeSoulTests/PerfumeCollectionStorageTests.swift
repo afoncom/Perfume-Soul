@@ -88,7 +88,7 @@ final class PerfumeCollectionStorageTests: XCTestCase {
         userDefaults.set(Data(dailyJSON.utf8), forKey: "daily")
         userDefaults.set(Data(weeklyJSON.utf8), forKey: "weekly")
         let daily = ViewStateStorage<DailyPerfumeState>(userDefaults: userDefaults, storableKey: "daily")
-        let weekly = ViewStateStorage<RecommendedPerfumeState>(userDefaults: userDefaults, storableKey: "weekly")
+        let weekly = ViewStateStorage<WeeklyRecommendationsState>(userDefaults: userDefaults, storableKey: "weekly")
         XCTAssertEqual(daily.loadState()?.currentPerfume?.id, 42)
         XCTAssertEqual(weekly.loadState()?.perfumes.first?.id, 42)
         let dailyData = try XCTUnwrap(userDefaults.data(forKey: "daily"))

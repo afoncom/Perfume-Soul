@@ -197,7 +197,7 @@ extension DailyNotificationServiceImpl {
         let content = UNMutableNotificationContent()
         switch kind {
         case .horoscope:
-            guard let profile = await profileService.fetchProfile(), profile.preferredZodiacSign != nil else {
+            guard let profile = await profileService.loadProfile(), profile.preferredZodiacSign != nil else {
                 throw DailyNotificationServiceError.profileUnavailable
             }
             content.title = L10n.Settings.Notification.dailyHoroscopeTitle
@@ -206,7 +206,7 @@ extension DailyNotificationServiceImpl {
             content.title = L10n.Settings.Notification.dayInPerfumeryTitle
             content.body = String(localized: "settings.notification.historyReminderBody")
         case .dailyPerfume:
-            guard let profile = await profileService.fetchProfile(), profile.cachedProfileCalculation != nil else {
+            guard let profile = await profileService.loadProfile(), profile.cachedProfileCalculation != nil else {
                 throw DailyNotificationServiceError.profileUnavailable
             }
             content.title = L10n.Settings.Notification.aromaOfTheDayTitle

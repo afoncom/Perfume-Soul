@@ -8,7 +8,7 @@ final class DailyHoroscopeRefreshOrderTests: XCTestCase {
         let presenter = TodayPresenterImpl(
             viewModel: viewModel,
             router: TodayRouterStub(),
-            perfumeHistoryService: FailingHistoryServiceStub(),
+            perfumeryHistoryService: FailingHistoryServiceStub(),
             dailyHoroscopeService: FailingHoroscopeServiceStub(),
             profileService: ProfileServiceStub()
         )
@@ -31,7 +31,7 @@ final class DailyHoroscopeRefreshOrderTests: XCTestCase {
         let presenter = TodayPresenterImpl(
             viewModel: viewModel,
             router: TodayRouterStub(),
-            perfumeHistoryService: HistoryServiceStub(),
+            perfumeryHistoryService: HistoryServiceStub(),
             dailyHoroscopeService: service,
             profileService: ProfileServiceStub()
         )
@@ -62,13 +62,13 @@ final class DailyHoroscopeRefreshOrderTests: XCTestCase {
     @MainActor
     func testTodayEnergyKeepsLatestHoroscopeWhenEarlierRequestFinishesLast() async {
         let service = PendingHoroscopeService()
-        let viewModel = TodayEnergyViewModel(
+        let viewModel = DailyHoroscopeViewModel(
             personalDailyHoroscope: DailyHoroscope(sign: "aries", energyOfDay: "Initial"),
             dailyHoroscopes: []
         )
-        let presenter = TodayEnergyPresenterImpl(
+        let presenter = DailyHoroscopePresenterImpl(
             viewModel: viewModel,
-            router: TodayEnergyRouterImpl(navigationController: nil),
+            router: DailyHoroscopeRouterImpl(navigationController: nil),
             dailyHoroscopeService: service
         )
 
@@ -96,14 +96,14 @@ final class DailyHoroscopeRefreshOrderTests: XCTestCase {
     }
 }
 
-private final class FailingHistoryServiceStub: PerfumeHistoryService {
-    func requestPerfumeHistory() async throws -> PerfumeHistory {
+private final class FailingHistoryServiceStub: PerfumeryHistoryService {
+    func fetchPerfumeryHistory() async throws -> PerfumeryHistory {
         throw URLError(.notConnectedToInternet)
     }
 }
 
 private final class FailingHoroscopeServiceStub: DailyHoroscopeService {
-    func requestDailyHoroscope() async throws -> [DailyHoroscope] {
+    func fetchDailyHoroscopes() async throws -> [DailyHoroscope] {
         throw URLError(.notConnectedToInternet)
     }
 }
@@ -113,7 +113,7 @@ private final class PendingHoroscopeService: DailyHoroscopeService {
     var onRequest: ((Int) -> Void)?
     private var pending: [CheckedContinuation<[DailyHoroscope], Error>] = []
 
-    func requestDailyHoroscope() async throws -> [DailyHoroscope] {
+    func fetchDailyHoroscopes() async throws -> [DailyHoroscope] {
         try await withCheckedThrowingContinuation { continuation in
             pending.append(continuation)
             onRequest?(pending.count)
@@ -125,9 +125,9 @@ private final class PendingHoroscopeService: DailyHoroscopeService {
     }
 }
 
-private final class HistoryServiceStub: PerfumeHistoryService {
-    func requestPerfumeHistory() async throws -> PerfumeHistory {
-        PerfumeHistory(
+private final class HistoryServiceStub: PerfumeryHistoryService {
+    func fetchPerfumeryHistory() async throws -> PerfumeryHistory {
+        PerfumeryHistory(
             publicationDate: "2026-12-01",
             year: 2026,
             title: "History",
@@ -139,7 +139,7 @@ private final class HistoryServiceStub: PerfumeHistoryService {
 private final class ProfileServiceStub: ProfileService {
     func saveProfile(_ profile: Profile) { }
     func replaceProfile(_ profile: Profile) async { }
-    func fetchProfile() async -> Profile? {
+    func loadProfile() async -> Profile? {
         Profile(
             name: "Test",
             birthDate: "01.04.1990",
@@ -155,10 +155,10 @@ private final class ProfileServiceStub: ProfileService {
 }
 
 private final class TodayRouterStub: TodayRouter {
-    func showTodayEnergyScreen(
+    func showDailyHoroscopeScreen(
         personalDailyHoroscope: DailyHoroscope,
         dailyHoroscopes: [DailyHoroscope]
     ) { }
 
-    func showDayInPerfumeryScreen(historyFact: PerfumeHistory) { }
+    func showPerfumeryHistoryScreen(historyFact: PerfumeryHistory) { }
 }

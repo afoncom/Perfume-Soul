@@ -25,12 +25,12 @@ final class ProfilePresenterImpl {
     private let dailyQuizStateStorage: ViewStateStorage<DailyQuizState>
     private let dailyPerfumeStateStorage: ViewStateStorage<DailyPerfumeState>
     private let collectionService: PerfumeCollectionService
-    private let personalPerfumeTopStorage: PersonalPerfumeTopStorage
-    private let recommendedPerfumeStateStorage: ViewStateStorage<RecommendedPerfumeState>
+    private let personalRecommendationIDsStorage: PersonalRecommendationIDsStorage
+    private let weeklyRecommendationsStateStorage: ViewStateStorage<WeeklyRecommendationsState>
     private let appReviewRequester: AppReviewRequester
     private let profileAvatarBuilder: ProfileAvatarBuilder
     private let notificationService: DailyNotificationService
-    private let catalogFavoritesStorage: CatalogFavoritesStorage
+    private let favoriteBrandsStorage: FavoriteBrandsStorage
     
     init(
         viewModel: ProfileViewModel,
@@ -41,12 +41,12 @@ final class ProfilePresenterImpl {
         dailyQuizStateStorage: ViewStateStorage<DailyQuizState>,
         dailyPerfumeStateStorage: ViewStateStorage<DailyPerfumeState>,
         collectionService: PerfumeCollectionService,
-        personalPerfumeTopStorage: PersonalPerfumeTopStorage,
-        recommendedPerfumeStateStorage: ViewStateStorage<RecommendedPerfumeState>,
+        personalRecommendationIDsStorage: PersonalRecommendationIDsStorage,
+        weeklyRecommendationsStateStorage: ViewStateStorage<WeeklyRecommendationsState>,
         appReviewRequester: AppReviewRequester,
         profileAvatarBuilder: ProfileAvatarBuilder,
         notificationService: DailyNotificationService,
-        catalogFavoritesStorage: CatalogFavoritesStorage = CatalogFavoritesStorage(userDefaults: .standard)
+        favoriteBrandsStorage: FavoriteBrandsStorage = FavoriteBrandsStorage(userDefaults: .standard)
     ) {
         self.viewModel = viewModel
         self.router = router
@@ -56,12 +56,12 @@ final class ProfilePresenterImpl {
         self.dailyQuizStateStorage = dailyQuizStateStorage
         self.dailyPerfumeStateStorage = dailyPerfumeStateStorage
         self.collectionService = collectionService
-        self.personalPerfumeTopStorage = personalPerfumeTopStorage
-        self.recommendedPerfumeStateStorage = recommendedPerfumeStateStorage
+        self.personalRecommendationIDsStorage = personalRecommendationIDsStorage
+        self.weeklyRecommendationsStateStorage = weeklyRecommendationsStateStorage
         self.appReviewRequester = appReviewRequester
         self.profileAvatarBuilder = profileAvatarBuilder
         self.notificationService = notificationService
-        self.catalogFavoritesStorage = catalogFavoritesStorage
+        self.favoriteBrandsStorage = favoriteBrandsStorage
     }
 }
 
@@ -117,7 +117,7 @@ extension ProfilePresenterImpl: ProfilePresenter {
     }
 
     func onAppear() async {
-        let profile = await profileService.fetchProfile()
+        let profile = await profileService.loadProfile()
         let quizProgress = await quizProgressService.loadProgress()
 
         await MainActor.run {
@@ -142,16 +142,16 @@ extension ProfilePresenterImpl: ProfilePresenter {
         dailyQuizStateStorage.clearState()
         dailyPerfumeStateStorage.clearState()
         collectionService.clearState()
-        catalogFavoritesStorage.clear()
-        personalPerfumeTopStorage.clear()
-        recommendedPerfumeStateStorage.clearState()
+        favoriteBrandsStorage.clear()
+        personalRecommendationIDsStorage.clear()
+        weeklyRecommendationsStateStorage.clearState()
         
         await MainActor.run {
             appReviewRequester.resetCompletedQuizCount()
             setProfile(nil)
             viewModel.profileCalculationState = .idle
             viewModel.totalCorrectQuizAnswers = 0
-            router.showCalculationScreen()
+            router.showProfileSetupScreen()
         }
     }
 }

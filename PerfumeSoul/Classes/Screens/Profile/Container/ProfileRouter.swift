@@ -14,7 +14,7 @@ protocol ProfileRouter {
     func showPersonalPerfumes(profileCalculation: ProfileCalculation?)
     func showProfileDescription()
     func showProfileSetupScreen(profile: Profile)
-    func showCalculationScreen()
+    func showProfileSetupScreen()
 }
 
 final class ProfileRouterImpl {
@@ -52,7 +52,7 @@ extension ProfileRouterImpl: ProfileRouter {
     }
 
     func showPersonalPerfumes(profileCalculation: ProfileCalculation?) {
-        let screen = PersonalPerfumeModule.build(
+        let screen = PersonalRecommendationsModule.build(
             profileCalculation: profileCalculation,
             requestManager: requestManager,
             imageLoader: imageLoader,
@@ -74,7 +74,7 @@ extension ProfileRouterImpl: ProfileRouter {
         onProfileSetupRequested(profile)
     }
     
-    func showCalculationScreen() {
+    func showProfileSetupScreen() {
         onProfileSetupRequested(nil)
     }
 }
