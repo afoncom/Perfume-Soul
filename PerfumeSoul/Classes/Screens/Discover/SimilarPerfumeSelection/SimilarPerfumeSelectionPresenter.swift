@@ -62,13 +62,13 @@ extension SimilarPerfumeSelectionPresenterImpl: SimilarPerfumeSelectionPresenter
         cancelSearch()
         switch field {
         case .first:
-            viewModel.firstSearchText = perfume.name
+            viewModel.firstSearchText = PerfumeNameFormatter.nameWithBrand(perfume)
             viewModel.firstSelectedPerfume = perfume
         case .second:
-            viewModel.secondSearchText = perfume.name
+            viewModel.secondSearchText = PerfumeNameFormatter.nameWithBrand(perfume)
             viewModel.secondSelectedPerfume = perfume
         case .third:
-            viewModel.thirdSearchText = perfume.name
+            viewModel.thirdSearchText = PerfumeNameFormatter.nameWithBrand(perfume)
             viewModel.thirdSelectedPerfume = perfume
         }
 

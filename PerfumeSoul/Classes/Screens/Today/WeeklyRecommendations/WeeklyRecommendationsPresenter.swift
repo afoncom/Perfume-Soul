@@ -168,7 +168,7 @@ extension WeeklyRecommendationsPresenterImpl: WeeklyRecommendationsPresenter {
     }
 
     @MainActor func savePerfume(_ perfume: Perfume) {
-        collectionService.save(perfume, source: "manual")
+        collectionService.save(perfume)
         guard var state = stateStorage.loadState() else {
             if case var .content(perfumes) = viewModel.state {
                 perfumes.removeAll { $0.id == perfume.id }

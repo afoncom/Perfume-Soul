@@ -9,7 +9,7 @@ import Foundation
 
 protocol PerfumeCollectionService {
     func loadState() -> PerfumeCollectionState
-    func save(_ perfume: Perfume, source: String?)
+    func save(_ perfume: Perfume)
     func removeSavedPerfume(id: Int)
     func dislikePerfume(id: Int)
     func clearState()
@@ -26,13 +26,13 @@ final class PerfumeCollectionServiceImpl {
 extension PerfumeCollectionServiceImpl: PerfumeCollectionService {
     func loadState() -> PerfumeCollectionState { storage.loadState() }
 
-    func save(_ perfume: Perfume, source: String?) {
+    func save(_ perfume: Perfume) {
         var state = storage.loadState()
-        guard !state.savedPerfumes.contains(where: { $0.id == perfume.id }) else {
-            return
-        }
+        state.savedPerfumes.removeAll { $0.id == perfume.id }
         state.savedPerfumes.append(perfume)
-        state.entries.append(PerfumeCollectionEntry(perfumeID: perfume.id, source: source))
+        if !state.entries.contains(where: { $0.perfumeID == perfume.id }) {
+            state.entries.append(PerfumeCollectionEntry(perfumeID: perfume.id))
+        }
         storage.saveState(state)
     }
 
@@ -53,8 +53,4 @@ extension PerfumeCollectionServiceImpl: PerfumeCollectionService {
     }
 
     func clearState() { storage.clearState() }
-}
-
-extension PerfumeCollectionService {
-    func save(_ perfume: Perfume) { save(perfume, source: nil) }
 }

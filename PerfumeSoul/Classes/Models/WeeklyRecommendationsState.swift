@@ -9,15 +9,38 @@
 import Foundation
 
 struct WeeklyRecommendationsState: StorableViewState, Equatable {
-    var perfumes: [Perfume]
-    var reservePerfumes: [Perfume]
+    var perfumes: [Perfume] {
+        didSet { perfumeIDs = PerfumeStateCoding.updatingIDs(perfumeIDs, from: oldValue, to: perfumes) }
+    }
+    var reservePerfumes: [Perfume] {
+        didSet {
+            reservePerfumeIDs = PerfumeStateCoding.updatingIDs(reservePerfumeIDs, from: oldValue, to: reservePerfumes)
+        }
+    }
+    private(set) var perfumeIDs: [Int]
+    private(set) var reservePerfumeIDs: [Int]
     var topPerfumeIDs: [Int]
     var profileCalculationCacheKey: String?
     var weekKey: String
     var resolvedExcludedPerfumeIDs: [Int]?
+
+    init(
+        perfumes: [Perfume], reservePerfumes: [Perfume], topPerfumeIDs: [Int],
+        profileCalculationCacheKey: String? = nil, weekKey: String, resolvedExcludedPerfumeIDs: [Int]? = nil
+    ) {
+        self.perfumes = perfumes
+        self.reservePerfumes = reservePerfumes
+        self.perfumeIDs = perfumes.map(\.id)
+        self.reservePerfumeIDs = reservePerfumes.map(\.id)
+        self.topPerfumeIDs = topPerfumeIDs
+        self.profileCalculationCacheKey = profileCalculationCacheKey
+        self.weekKey = weekKey
+        self.resolvedExcludedPerfumeIDs = resolvedExcludedPerfumeIDs
+    }
 }
 
 extension WeeklyRecommendationsState: PerfumeCardState {
+    static let legacyCardKeys = ["perfumes", "reservePerfumes"]
     private enum CodingKeys: String, CodingKey {
         case perfumes, perfumeIDs, reservePerfumes, reservePerfumeIDs, topPerfumeIDs
         case profileCalculationCacheKey, weekKey, resolvedExcludedPerfumeIDs
@@ -26,14 +49,18 @@ extension WeeklyRecommendationsState: PerfumeCardState {
     init(from decoder: Decoder) throws {
         let values = try decoder.container(keyedBy: CodingKeys.self)
         let store = decoder.userInfo[.perfumeStore] as? PerfumeStore
+        let legacyPerfumes = try values.decodeIfPresent([Perfume].self, forKey: .perfumes) ?? []
+        let legacyReserve = try values.decodeIfPresent([Perfume].self, forKey: .reservePerfumes) ?? []
+        perfumeIDs = try values.decodeIfPresent([Int].self, forKey: .perfumeIDs) ?? legacyPerfumes.map(\.id)
+        reservePerfumeIDs = try values.decodeIfPresent([Int].self, forKey: .reservePerfumeIDs) ?? legacyReserve.map(\.id)
         perfumes = PerfumeStateCoding.resolve(
-            legacy: try values.decodeIfPresent([Perfume].self, forKey: .perfumes) ?? [],
-            ids: try values.decodeIfPresent([Int].self, forKey: .perfumeIDs),
+            legacy: legacyPerfumes,
+            ids: perfumeIDs,
             store: store
         )
         reservePerfumes = PerfumeStateCoding.resolve(
-            legacy: try values.decodeIfPresent([Perfume].self, forKey: .reservePerfumes) ?? [],
-            ids: try values.decodeIfPresent([Int].self, forKey: .reservePerfumeIDs),
+            legacy: legacyReserve,
+            ids: reservePerfumeIDs,
             store: store
         )
         topPerfumeIDs = try values.decode([Int].self, forKey: .topPerfumeIDs)
@@ -44,10 +71,10 @@ extension WeeklyRecommendationsState: PerfumeCardState {
 
     func encode(to encoder: Encoder) throws {
         var values = encoder.container(keyedBy: CodingKeys.self)
+        try values.encode(perfumeIDs, forKey: .perfumeIDs)
+        try values.encode(reservePerfumeIDs, forKey: .reservePerfumeIDs)
         if let store = encoder.userInfo[.perfumeStore] as? PerfumeStore {
             store.save(perfumes + reservePerfumes)
-            try values.encode(perfumes.map(\.id), forKey: .perfumeIDs)
-            try values.encode(reservePerfumes.map(\.id), forKey: .reservePerfumeIDs)
         } else {
             try values.encode(perfumes, forKey: .perfumes)
             try values.encode(reservePerfumes, forKey: .reservePerfumes)

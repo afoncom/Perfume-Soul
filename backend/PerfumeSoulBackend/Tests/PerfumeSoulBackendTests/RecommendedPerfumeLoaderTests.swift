@@ -20,6 +20,6 @@ struct RecommendedPerfumeLoaderTests {
     }
 
     private func makeCandidate(id: Int, brand: String) -> DailyPerfumeCandidate {
-        DailyPerfumeCandidate(perfume: PerfumeCard(id: id, name: "Perfume \(id)", brand: brand, brandID: 1), id: id, perfumeName: "Perfume \(id)", brandName: brand, natalScore: Double(100 - id))
+        DailyPerfumeCandidate(perfume: PerfumeCard(id: id, name: "Perfume \(id)", brand: brand, brandID: 1), natalScore: Double(100 - id))
     }
 }

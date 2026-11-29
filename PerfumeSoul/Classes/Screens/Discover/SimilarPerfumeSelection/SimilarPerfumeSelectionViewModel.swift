@@ -78,4 +78,8 @@ enum SimilarPerfumeSelectionField: Hashable, Identifiable {
         case .third: thirdSelectedPerfume
         }
     }
+
+    func selectionTitle(for field: FindPerfumeField) -> String {
+        selectedPerfume(for: field).map(PerfumeNameFormatter.nameWithBrand) ?? L10n.Discover.FindSimilar.perfumePlaceholder
+    }
 }

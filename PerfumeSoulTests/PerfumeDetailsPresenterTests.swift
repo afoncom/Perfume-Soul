@@ -223,7 +223,7 @@ private final class PerfumeDetailsServiceStub: PerfumeDetailsService {
 
 private final class PerfumeDetailsCollectionStub: PerfumeCollectionService {
     func loadState() -> PerfumeCollectionState { .empty }
-    func save(_ perfume: Perfume, source: String?) { }
+    func save(_ perfume: Perfume) { }
     func removeSavedPerfume(id: Int) { }
     func dislikePerfume(id: Int) { }
     func clearState() { }
@@ -254,7 +254,7 @@ private final class DetailsPhotoURLProtocol: URLProtocol, @unchecked Sendable {
 }
 
 private final class DetailsPhotoState: @unchecked Sendable {
-    static let notes = #"{"id":1,"brand":"Dior","perfumeName":"Sauvage","topNotes":["Bergamot"],"middleNotes":[],"baseNotes":[]}"#
+    static let notes = #"{"perfume":{"id":1,"name":"Sauvage","brand":"Dior","brandID":7},"topNotes":["Bergamot"],"middleNotes":[],"baseNotes":[]}"#
     private static let metadata = Data(#"{"imageURL":"https://photos.example/bottle.png"}"#.utf8)
     private let lock = NSLock()
     private var counts: [String: Int] = [:]

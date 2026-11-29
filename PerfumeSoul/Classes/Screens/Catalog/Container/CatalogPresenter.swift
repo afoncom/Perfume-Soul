@@ -148,7 +148,7 @@ extension CatalogPresenterImpl: CatalogPresenter {
         if viewModel.savedIDs.contains(perfume.id) {
             collectionService.removeSavedPerfume(id: perfume.id)
         } else {
-            collectionService.save(perfume, source: "manual")
+            collectionService.save(perfume)
         }
         refreshSaved()
     }

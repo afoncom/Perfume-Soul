@@ -52,7 +52,7 @@ extension PerfumeDetailsPresenterImpl: PerfumeDetailsPresenter {
             updateSavedPerfumeState()
             return
         }
-        collectionService.save(viewModel.displayPerfume, source: "manual")
+        collectionService.save(viewModel.displayPerfume)
         updateSavedPerfumeState()
     }
 }

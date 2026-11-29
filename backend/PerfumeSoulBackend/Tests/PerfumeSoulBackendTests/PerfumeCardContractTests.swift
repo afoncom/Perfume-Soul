@@ -30,6 +30,9 @@ struct PerfumeCardContractTests {
                     #expect(card["brand"] as? String == "House")
                     #expect(card["brandID"] as? Int == 17)
                     #expect(card.count == 4)
+                    for key in ["id", "name", "brand", "brandID", "perfumeName", "brandName"] {
+                        #expect(item[key] == nil, "Identity must appear only in perfume")
+                    }
                     cards.append(card)
                     if !path.hasSuffix("notes") {
                         for key in ["topNotes", "middleNotes", "baseNotes", "accords", "fullStory"] {
@@ -60,6 +63,9 @@ struct PerfumeCardContractTests {
         #expect(card["name"] as? String == "Velvet")
         #expect(body["matchingNotes"] as? [String] == ["Бергамот"])
         #expect(body["matchingNoteKeys"] as? [String] == ["bergamot"])
+        for key in ["id", "name", "brand", "brandID", "perfumeName", "brandName"] {
+            #expect(body[key] == nil)
+        }
         for key in ["topNotes", "middleNotes", "baseNotes", "accords", "fullStory"] { #expect(body[key] == nil) }
     }
     @Test("Personal, daily and recommended candidates retain the catalog card")
@@ -97,6 +103,9 @@ struct PerfumeCardContractTests {
             #expect(card["brandID"] as? Int == 17)
             #expect(card["brand"] as? String == "House")
             #expect(card["name"] as? String == "Velvet")
+            for key in ["id", "name", "brand", "brandID", "perfumeName", "brandName"] {
+                #expect(body[key] == nil)
+            }
             for key in ["topNotes", "middleNotes", "baseNotes", "accords", "fullStory"] { #expect(body[key] == nil) }
         }
     }

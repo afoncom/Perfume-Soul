@@ -40,7 +40,7 @@ final class PerfumeCollectionStorageTests: XCTestCase {
 
         XCTAssertEqual(storage.loadState(), expected)
     }
-    func testLegacyCollectionMigratesSourceAndReopensOfflineAfterRestart() throws {
+    func testLegacyCollectionDropsSourceAndReopensOfflineAfterRestart() throws {
         let json = """
         {"savedPerfumes":[{"id":42,"perfumeName":"Blanche","brandName":"Byredo","source":"manual"}],
         "dislikedPerfumeIDs":[8]}
@@ -49,7 +49,7 @@ final class PerfumeCollectionStorageTests: XCTestCase {
         let first = PerfumeCollectionStorageImpl(userDefaults: userDefaults).loadState()
         let expected = Perfume(id: 42, name: "Blanche", brand: "Byredo")
         XCTAssertEqual(first.savedPerfumes, [expected])
-        XCTAssertEqual(first.entries, [PerfumeCollectionEntry(perfumeID: 42, source: "manual")])
+        XCTAssertEqual(first.entries, [PerfumeCollectionEntry(perfumeID: 42)])
         XCTAssertEqual(first.dislikedPerfumeIDs, [8])
         let reopened = PerfumeCollectionStorageImpl(userDefaults: userDefaults).loadState()
         XCTAssertEqual(reopened, first)
@@ -61,19 +61,20 @@ final class PerfumeCollectionStorageTests: XCTestCase {
         XCTAssertEqual(entry["perfumeID"] as? Int, 42)
         XCTAssertNil(entry["perfumeName"])
         XCTAssertNil(entry["brandName"])
+        XCTAssertNil(entry["source"])
     }
 
-    func testSavedCardUsesUpdatedSharedSnapshotWithoutChangingSource() {
+    func testSavedCardUsesUpdatedSharedSnapshotWithoutChangingID() {
         let storage = PerfumeCollectionStorageImpl(userDefaults: userDefaults)
         let service = PerfumeCollectionServiceImpl(storage: storage)
-        service.save(Perfume(id: 42, name: "Legacy", brand: "Brand"), source: "dailyPerfume")
+        service.save(Perfume(id: 42, name: "Legacy", brand: "Brand"))
         let current = Perfume(id: 42, name: "Blanche", brand: "Byredo", brandID: 7)
         let store = PerfumeStore(userDefaults: userDefaults)
         store.save([current])
         store.save([Perfume(id: 42, name: "Stale", brand: "Stale")])
         let reopened = PerfumeCollectionStorageImpl(userDefaults: userDefaults).loadState()
         XCTAssertEqual(reopened.savedPerfumes, [current])
-        XCTAssertEqual(reopened.entries.first?.source, "dailyPerfume")
+        XCTAssertEqual(reopened.entries.map(\.perfumeID), [42])
     }
 
     func testLegacyDailyAndWeeklySnapshotsMigrateToSharedCardsAndReferences() throws {

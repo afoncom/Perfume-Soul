@@ -19,11 +19,8 @@ final class PerfumeCollectionStorageImpl: PerfumeCollectionStorage {
     }
     private struct LegacySavedEntry: Decodable {
         let perfume: Perfume
-        let source: String?
-        private enum CodingKeys: String, CodingKey { case source }
         init(from decoder: Decoder) throws {
             perfume = try Perfume(from: decoder)
-            source = try decoder.container(keyedBy: CodingKeys.self).decodeIfPresent(String.self, forKey: .source)
         }
     }
     private struct LegacyCollection: Decodable {
@@ -56,7 +53,7 @@ final class PerfumeCollectionStorageImpl: PerfumeCollectionStorage {
                     savedPerfumes: legacy.savedPerfumes.map(\.perfume),
                     dislikedPerfumeIDs: legacy.dislikedPerfumeIDs,
                     entries: legacy.savedPerfumes.map {
-                        PerfumeCollectionEntry(perfumeID: $0.perfume.id, source: $0.source)
+                        PerfumeCollectionEntry(perfumeID: $0.perfume.id)
                     }
                 )
                 saveState(state)
@@ -70,7 +67,7 @@ final class PerfumeCollectionStorageImpl: PerfumeCollectionStorage {
         let state = PerfumeCollectionState(
             savedPerfumes: legacy.savedPerfumes,
             dislikedPerfumeIDs: legacy.dislikedPerfumeIDs,
-            entries: legacy.savedPerfumes.map { PerfumeCollectionEntry(perfumeID: $0.id, source: "dailyPerfume") }
+            entries: legacy.savedPerfumeIDs.map { PerfumeCollectionEntry(perfumeID: $0) }
         )
         saveState(state)
         userDefaults.set(true, forKey: Keys.didMigrateLegacyState)
@@ -88,11 +85,7 @@ final class PerfumeCollectionStorageImpl: PerfumeCollectionStorage {
     func saveState(_ state: PerfumeCollectionState) {
         // Write cards first: interruption cannot leave a new relationship without its snapshot.
         perfumeStore.save(state.savedPerfumes)
-        let records = state.savedPerfumes.map { perfume in
-            state.entries.first { $0.perfumeID == perfume.id }
-                ?? PerfumeCollectionEntry(perfumeID: perfume.id, source: nil)
-        }
-        let stored = StoredCollection(version: 2, entries: records, dislikedPerfumeIDs: state.dislikedPerfumeIDs)
+        let stored = StoredCollection(version: 2, entries: state.entries, dislikedPerfumeIDs: state.dislikedPerfumeIDs)
         if let data = try? encoder.encode(stored) { userDefaults.set(data, forKey: Keys.state) }
     }
 
