@@ -11,7 +11,7 @@ protocol ProfileDescriptionPresenter {
     var shouldShowContinueButton: Bool { get }
 
     func continueButtonTapped()
-    func retryButtonTapped() async
+    func retryTapped() async
     func skipButtonTapped()
     func onAppear() async
 }
@@ -51,10 +51,10 @@ extension ProfileDescriptionPresenterImpl: ProfileDescriptionPresenter {
             return
         }
 
-        router.showPersonalPerfume(profileCalculation: profileCalculation)
+        router.showPersonalRecommendations(profileCalculation: profileCalculation)
     }
 
-    func retryButtonTapped() async {
+    func retryTapped() async {
         let profile = await MainActor.run {
             viewModel.profile
         }
@@ -67,7 +67,7 @@ extension ProfileDescriptionPresenterImpl: ProfileDescriptionPresenter {
     }
     
     func onAppear() async {
-        let profile = await profileService.fetchProfile()
+        let profile = await profileService.loadProfile()
 
         await MainActor.run {
             viewModel.profile = profile

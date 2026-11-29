@@ -6,7 +6,7 @@
 //
 
 protocol QuizOfTheDayService {
-    func requestQuizOfTheDayQuestions(
+    func fetchDailyQuizQuestions(
         version: QuizOfTheDayQuestion.SetVersion,
         dayKey: String?
     ) async throws -> [QuizOfTheDayQuestion]
@@ -21,7 +21,7 @@ final class QuizOfTheDayServiceImpl {
 }
 
 extension QuizOfTheDayServiceImpl: QuizOfTheDayService {
-    func requestQuizOfTheDayQuestions(
+    func fetchDailyQuizQuestions(
         version: QuizOfTheDayQuestion.SetVersion,
         dayKey: String?
     ) async throws -> [QuizOfTheDayQuestion] {

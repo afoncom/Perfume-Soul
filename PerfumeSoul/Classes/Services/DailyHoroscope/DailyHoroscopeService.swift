@@ -7,7 +7,7 @@
 //
 
 protocol DailyHoroscopeService {
-    func requestDailyHoroscope() async throws -> [DailyHoroscope]
+    func fetchDailyHoroscopes() async throws -> [DailyHoroscope]
 }
 
 final class DailyHoroscopeServiceImpl {
@@ -19,7 +19,7 @@ final class DailyHoroscopeServiceImpl {
 }
 
 extension DailyHoroscopeServiceImpl: DailyHoroscopeService {
-    func requestDailyHoroscope() async throws -> [DailyHoroscope] {
+    func fetchDailyHoroscopes() async throws -> [DailyHoroscope] {
         let horoscopes: [DailyHoroscopeResponse] = try await requestManager.sendRequest(request: DailyHoroscopeRequest())
         return horoscopes.map{ DailyHoroscope(response: $0) }
     }

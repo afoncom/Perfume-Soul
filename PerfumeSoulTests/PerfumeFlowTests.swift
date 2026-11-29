@@ -21,16 +21,16 @@ final class PerfumeFlowTests: XCTestCase {
         cabinetPresenter.perfumeTapped(perfume)
         XCTAssertEqual(router.opened, perfume)
 
-        let saved = SearchPerfumeViewModel()
+        let saved = CatalogViewModel()
         saved.tab = .saved
         let offline = OfflineCardNetwork()
-        let savedPresenter = SearchPerfumePresenterImpl(
+        let savedPresenter = CatalogPresenterImpl(
             viewModel: saved,
             router: router,
             catalogService: offline,
-            searchPerfumeService: offline,
+            perfumeSearchService: offline,
             collectionService: collection,
-            favoritesStorage: CatalogFavoritesStorage(userDefaults: defaults)
+            favoriteBrandsStorage: FavoriteBrandsStorage(userDefaults: defaults)
         )
         await savedPresenter.onAppear()
         XCTAssertEqual(saved.displayedPerfumes, [perfume])
@@ -59,13 +59,13 @@ final class PerfumeFlowTests: XCTestCase {
             viewModel: comparison,
             router: CardComparisonRouter(),
             perfumeDetailsService: service,
-            searchPerfumeService: OfflineCardNetwork(),
+            perfumeSearchService: OfflineCardNetwork(),
             comparePerfumeSelectionService: ComparePerfumeSelectionServiceImpl()
         )
         presenter.searchResultTapped(Perfume(id: 42, name: "One", brand: "Brand", brandID: 7), for: .left)
         presenter.searchResultTapped(Perfume(id: 43, name: "Two", brand: "Brand", brandID: 7), for: .right)
         await presenter.compareTapped()
-        let details = try await service.requestPerfumeDetails(perfumeID: 42)
+        let details = try await service.fetchPerfumeDetails(perfumeID: 42)
         XCTAssertEqual(comparison.leftPerfume?.perfume, details.perfume)
         XCTAssertEqual(comparison.leftPerfume?.topNotes, details.topNotes)
         XCTAssertEqual(comparison.leftPerfume?.topNotes, ["Bergamot"])
@@ -76,29 +76,29 @@ final class PerfumeFlowTests: XCTestCase {
     }
 }
 
-private final class OfflineCardRouter: CabinetRouter, SearchPerfumeRouter {
+private final class OfflineCardRouter: CabinetRouter, CatalogRouter {
     var opened: Perfume?
     func showPerfumeDetailsScreen(perfume: Perfume) { opened = perfume }
 }
 private final class OfflineDetailsRouter: PerfumeDetailsRouter {}
 private final class CardComparisonRouter: ComparePerfumesRouter {}
 
-private final class OfflineCardNetwork: CatalogService, SearchPerfumeService, PerfumeDetailsService {
+private final class OfflineCardNetwork: CatalogService, PerfumeSearchService, PerfumeDetailsService {
     var requests = 0
-    func brands() async throws -> [CatalogBrand] {
+    func fetchBrands() async throws -> [CatalogBrand] {
         requests += 1
         throw URLError(.notConnectedToInternet)
     }
-    func perfumes(search: String, brandID: Int?, offset: Int) async throws -> PerfumePage {
+    func fetchPerfumes(search: String, brandID: Int?, offset: Int) async throws -> PerfumePage {
         requests += 1
         throw URLError(.notConnectedToInternet)
     }
-    func requestPerfumes(searchText: String, offset: Int, limit: Int) async throws -> PerfumePage {
+    func searchPerfumes(searchText: String, offset: Int, limit: Int) async throws -> PerfumePage {
         requests += 1
         throw URLError(.notConnectedToInternet)
     }
     func recordUnfoundSearch(query: String, context: PerfumeSearchContext) async {}
-    func requestPerfumeDetails(perfumeID: Int) async throws -> PerfumeDetails {
+    func fetchPerfumeDetails(perfumeID: Int) async throws -> PerfumeDetails {
         requests += 1
         throw URLError(.notConnectedToInternet)
     }

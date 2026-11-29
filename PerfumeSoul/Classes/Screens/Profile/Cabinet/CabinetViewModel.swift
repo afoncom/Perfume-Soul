@@ -1,5 +1,5 @@
 //
-//  CabinetViewState.swift
+//  CabinetViewModel.swift
 //  PerfumeSoul
 //
 //  Created by afon.com on 15.03.2026.

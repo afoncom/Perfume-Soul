@@ -36,7 +36,7 @@ extension WelcomeLoadingPresenterImpl: WelcomeLoadingPresenter {
 
         viewModel.hasStartedLoading = true
 
-        let profile = await profileService.fetchProfile()
+        let profile = await profileService.loadProfile()
 
         if profile != nil {
             router.showMainScreen()

@@ -24,7 +24,7 @@ final class PerfumeDetailsTextFormatterTests: XCTestCase {
     func testLocalizedAccordCoversBackendVocabulary() {
         for accord in backendAccords {
             XCTAssertNotNil(
-                PerfumeDetailsTextFormatter.localizedAccordKey(accord),
+                PerfumeDetailsTextFormatter.localizedKnownAccord(accord),
                 "Missing localization for \(accord)"
             )
         }
@@ -33,7 +33,7 @@ final class PerfumeDetailsTextFormatterTests: XCTestCase {
     func testLocalizedProfilePhraseCoversBackendVocabulary() {
         for phrase in backendPhrases {
             XCTAssertNotNil(
-                PerfumeDetailsTextFormatter.localizedProfilePhraseKey(phrase),
+                PerfumeDetailsTextFormatter.localizedKnownProfilePhrase(phrase),
                 "Missing localization for \(phrase)"
             )
         }

@@ -103,7 +103,7 @@ final class FixedFormatDateFormatterTests: XCTestCase {
     }
 
     func testCalculationViewModelFormatsBirthDateWithGregorianCalendar() throws {
-        let viewModel = CalculationViewModel()
+        let viewModel = ProfileSetupViewModel()
         viewModel.birthDate = try makeGregorianDate(year: 1996, month: 7, day: 7)
         viewModel.birthTime = try makeGregorianDate(year: 1996, month: 7, day: 7, hour: 16, minute: 37)
 
@@ -112,7 +112,7 @@ final class FixedFormatDateFormatterTests: XCTestCase {
     }
 
     func testCalculationViewModelPrefillsCompleteProfile() {
-        let viewModel = CalculationViewModel(initialProfile: makeProfile())
+        let viewModel = ProfileSetupViewModel(initialProfile: makeProfile())
 
         XCTAssertEqual(viewModel.firstName, "Test")
         XCTAssertEqual(viewModel.formattedBirthDate, "07.07.1996")
@@ -126,7 +126,7 @@ final class FixedFormatDateFormatterTests: XCTestCase {
     }
 
     func testCalculationViewModelPrefillsProfileWithoutResolvedBirthPlace() {
-        let viewModel = CalculationViewModel(
+        let viewModel = ProfileSetupViewModel(
             initialProfile: Profile(
                 name: "Test",
                 birthDate: "07.07.1996",

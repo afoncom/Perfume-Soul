@@ -13,7 +13,7 @@ struct ComparePerfumeSelection {
 
 protocol ComparePerfumeSelectionService {
     func saveSelection(_ selection: ComparePerfumeSelection)
-    func fetchSelection() -> ComparePerfumeSelection?
+    func loadSelection() -> ComparePerfumeSelection?
 }
 
 final class ComparePerfumeSelectionServiceImpl {
@@ -25,7 +25,7 @@ extension ComparePerfumeSelectionServiceImpl: ComparePerfumeSelectionService {
         self.selection = selection
     }
 
-    func fetchSelection() -> ComparePerfumeSelection? {
+    func loadSelection() -> ComparePerfumeSelection? {
         selection
     }
 }

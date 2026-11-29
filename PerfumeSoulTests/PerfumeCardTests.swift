@@ -27,17 +27,17 @@ final class PerfumeCardTests: XCTestCase {
         let catalog = try decoder.decode(PerfumePageResponse.self, from: Data(page.utf8))
         let search = try decoder.decode(PerfumePageResponse.self, from: Data(page.utf8))
         let similarJSON = "{\"perfume\":\(card),\"matchingNotes\":[],\"matchPercentage\":92}"
-        let similar = try decoder.decode(PerfumeRecommendationResponse.self, from: Data(similarJSON.utf8))
+        let similar = try decoder.decode(SimilarPerfumeRecommendationResponse.self, from: Data(similarJSON.utf8))
         let personalJSON = "{\"perfume\":\(card),\"marketSegment\":\"daily\",\"matchPercentage\":92}"
-        let personal = try decoder.decode(PersonalPerfumeResponse.self, from: Data(personalJSON.utf8))
+        let personal = try decoder.decode(PersonalRecommendationsResponse.self, from: Data(personalJSON.utf8))
         let dailyJSON = "{\"perfume\":\(card),\"natalScore\":0.92}"
-        let daily = try decoder.decode(DailyPerfumeCandidateResponse.self, from: Data(dailyJSON.utf8))
+        let daily = try decoder.decode(PerfumeCandidateResponse.self, from: Data(dailyJSON.utf8))
         let expected = Perfume(id: 42, name: "Blanche", brand: "Byredo", brandID: 7)
         XCTAssertEqual(catalog.items.map(Perfume.init(response:)), [expected])
         XCTAssertEqual(search.items.map(Perfume.init(response:)), [expected])
-        XCTAssertEqual(PerfumeRecommendation(response: similar).perfume, expected)
-        XCTAssertEqual(PersonalPerfumeRecommendation(response: personal).perfume, expected)
-        XCTAssertEqual(DailyPerfumeCandidate(response: daily).perfume, expected)
+        XCTAssertEqual(SimilarPerfumeRecommendation(response: similar).perfume, expected)
+        XCTAssertEqual(PersonalRecommendation(response: personal).perfume, expected)
+        XCTAssertEqual(PerfumeCandidate(response: daily).perfume, expected)
     }
 
 }

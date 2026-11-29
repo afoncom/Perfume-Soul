@@ -21,7 +21,7 @@ struct MainTabView: View {
     let discoverScreen: NavigationControllerContainer
     let profileScreen: NavigationControllerContainer
     let settingsScreen: NavigationControllerContainer
-    let searchPerfumeScreen: NavigationControllerContainer
+    let catalogScreen: NavigationControllerContainer
     var dailyNotificationID: UUID?
     
     @State private var selectedTab: MainTab = .today
@@ -63,7 +63,7 @@ extension MainTabView {
             }
             
             Tab(value: .search, role: .search) {
-                searchPerfumeScreen
+                catalogScreen
             }
         }
         .onChange(of: dailyNotificationID) { _, _ in

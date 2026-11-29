@@ -39,8 +39,8 @@ final class ProfileModule {
                 userDefaults: .standard
             )
         )
-        let personalPerfumeTopStorage = PersonalPerfumeTopStorageImpl(userDefaults: .standard)
-        let recommendedPerfumeStateStorage = ViewStateStorage<RecommendedPerfumeState>(
+        let personalRecommendationIDsStorage = PersonalRecommendationIDsStorageImpl(userDefaults: .standard)
+        let weeklyRecommendationsStateStorage = ViewStateStorage<WeeklyRecommendationsState>(
             userDefaults: .standard,
             storableKey: "recommendedPerfume.state"
         )
@@ -66,12 +66,12 @@ final class ProfileModule {
             dailyQuizStateStorage: dailyQuizStateStorage,
             dailyPerfumeStateStorage: dailyPerfumeStateStorage,
             collectionService: collectionService,
-            personalPerfumeTopStorage: personalPerfumeTopStorage,
-            recommendedPerfumeStateStorage: recommendedPerfumeStateStorage,
+            personalRecommendationIDsStorage: personalRecommendationIDsStorage,
+            weeklyRecommendationsStateStorage: weeklyRecommendationsStateStorage,
             appReviewRequester: appReviewRequester,
             profileAvatarBuilder: profileAvatarBuilder,
             notificationService: notificationService,
-            catalogFavoritesStorage: CatalogFavoritesStorage(userDefaults: .standard)
+            favoriteBrandsStorage: FavoriteBrandsStorage(userDefaults: .standard)
         )
         
         let view = ProfileScreen(

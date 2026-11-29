@@ -350,7 +350,7 @@ extension ProfileDescriptionScreen {
             if canRetry {
                 PerfumePrimaryButton(title: L10n.ProfileDescription.retryButton) {
                     Task {
-                        await presenter.retryButtonTapped()
+                        await presenter.retryTapped()
                     }
                 }
                 .padding(.top, 16)

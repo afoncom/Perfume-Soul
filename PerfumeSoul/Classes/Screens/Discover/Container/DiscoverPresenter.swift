@@ -7,8 +7,8 @@
 //
 
 protocol DiscoverPresenter {
-    func findPerfumesButtonTab()
-    func comparePerfumesButtonTab()
+    func similarPerfumeSelectionTapped()
+    func comparePerfumesTapped()
     func quizOfTheDayButtonTapped()
 }
 
@@ -26,15 +26,15 @@ final class DiscoverPresenterImpl {
 }
 
 extension DiscoverPresenterImpl: DiscoverPresenter {
-    func findPerfumesButtonTab() {
-        router.showFindPerfumesScreen()
+    func similarPerfumeSelectionTapped() {
+        router.showSimilarPerfumeSelectionScreen()
     }
 
     func quizOfTheDayButtonTapped() {
         router.showQuizOfTheDayScreen()
     }
     
-    func comparePerfumesButtonTab() {
+    func comparePerfumesTapped() {
         router.showComparePerfumesScreen()
     }
 }

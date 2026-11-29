@@ -12,10 +12,10 @@ final class SharedModelsTests: XCTestCase {
             elementBalance: ElementBalance(fire: 10, earth: 20, air: 30, water: 40)
         )
         let profile = PerfumeMatchingProfile(calculation: calculation)
-        let personal = PersonalPerfumeRequest(profile: profile)
+        let personal = PersonalRecommendationsRequest(profile: profile)
         let daily = DailyPerfumeRequest(profile: profile, excludedPerfumeIDs: [5], lastShownBrand: "Byredo", limit: 3)
         let manager = SharedModelsRequestManager()
-        _ = try await RecommendedPerfumeServiceImpl(requestManager: manager).requestCandidates(
+        _ = try await WeeklyRecommendationsServiceImpl(requestManager: manager).fetchCandidates(
             calculation: calculation, excludedPerfumeIDs: [6], limit: 3
         )
         let recommendedData = await manager.body

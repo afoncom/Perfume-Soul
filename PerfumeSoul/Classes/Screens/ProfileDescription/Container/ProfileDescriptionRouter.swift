@@ -9,7 +9,7 @@
 import UIKit
 
 protocol ProfileDescriptionRouter {
-    func showPersonalPerfume(profileCalculation: ProfileCalculation?)
+    func showPersonalRecommendations(profileCalculation: ProfileCalculation?)
     func finishOnboarding()
 }
 
@@ -33,8 +33,8 @@ final class ProfileDescriptionRouterImpl {
 }
 
 extension ProfileDescriptionRouterImpl: ProfileDescriptionRouter {
-    func showPersonalPerfume(profileCalculation: ProfileCalculation?) {
-        let screen = PersonalPerfumeModule.build(
+    func showPersonalRecommendations(profileCalculation: ProfileCalculation?) {
+        let screen = PersonalRecommendationsModule.build(
             profileCalculation: profileCalculation,
             requestManager: requestManager,
             imageLoader: imageLoader,
