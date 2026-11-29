@@ -115,9 +115,9 @@ final class PerfumeImageLoaderTests: XCTestCase {
     func testMissingAndInvalidImageURLsDoNotBreakCatalogPage() throws {
         let data = Data("""
         {"items":[
-            {"id":1,"name":"One","brand":"Brand"},
-            {"id":2,"name":"Two","brand":"Brand","imageURL":"relative/path"},
-            {"id":3,"name":"Three","brand":"Brand","imageURL":"https://example.com/3.png"}
+            {"perfume":{"id":1,"name":"One","brand":"Brand","brandID":7}},
+            {"perfume":{"id":2,"name":"Two","brand":"Brand","brandID":7,"imageURL":"relative/path"}},
+            {"perfume":{"id":3,"name":"Three","brand":"Brand","brandID":7,"imageURL":"https://example.com/3.png"}}
         ],"hasMore":false}
         """.utf8)
         let page = try JSONDecoder().decode(CatalogPageResponse.self, from: data)
