@@ -104,7 +104,7 @@ struct ComparePerfumesScreen: View {
                         .overlay { Rectangle().stroke(Color(.cardBorder), lineWidth: 1) }
                         .accessibilityHidden(true)
                 }
-                Text(viewModel.selectedPerfume(for: field)?.name ?? viewModel.title(for: field))
+                Text(viewModel.selectionTitle(for: field))
                     .font(.body.weight(.medium))
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)

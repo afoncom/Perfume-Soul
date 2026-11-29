@@ -12,15 +12,15 @@ final class PerfumeNoteFormatterTests: XCTestCase {
 
     func testSameNoteKeyHasSameNameAcrossAllThreeResponsesWithPerNoteFallback() throws {
         let detailsJSON = """
-        {"id":1,"brand":"Brand","perfumeName":"Perfume", "topNoteKeys":["bergamot","note:99"],
+        {"perfume":{"id":1,"name":"Perfume","brand":"Brand","brandID":7}, "topNoteKeys":["bergamot","note:99"],
         "notesLanguage":"ru","topNotes":["Бергамот","Редкая нота"],"middleNotes":[],"baseNotes":[]}
         """
         let recommendationsJSON = """
-        {"id":1,"brandName":"Brand","perfumeName":"Perfume","matchingNoteKeys":["bergamot","note:99"],
+        {"perfume":{"id":1,"name":"Perfume","brand":"Brand","brandID":7},"matchingNoteKeys":["bergamot","note:99"],
         "matchingNotes":["Another legacy name","Редкая нота"],"matchPercentage":90}
         """
         let personalJSON = """
-        {"id":1,"brandName":"Brand","perfumeName":"Perfume","marketSegment":"daily",
+        {"perfume":{"id":1,"name":"Perfume","brand":"Brand","brandID":7},"marketSegment":"daily",
         "matchingNoteKeys":["bergamot"],"matchPercentage":90}
         """
         let details = try JSONDecoder().decode(PerfumeDetailsResponse.self, from: Data(detailsJSON.utf8))
@@ -42,7 +42,7 @@ final class PerfumeNoteFormatterTests: XCTestCase {
 
     func testDetailsRowsUsePerNoteFallbackDespiteRussianLegacyLanguage() throws {
         let json = """
-        {"id":1,"brand":"Brand","perfumeName":"Perfume","notesLanguage":"ru",
+        {"perfume":{"id":1,"name":"Perfume","brand":"Brand","brandID":7},"notesLanguage":"ru",
         "topNotes":["Бергамот","Светлая древесина","Редкая нота"],"middleNotes":[],"baseNotes":[],
         "topNoteKeys":["bergamot","note:501","note:99"],
         "topNoteItems":[{"key":"bergamot","name":"Bergamot","language":"en"},
@@ -55,7 +55,7 @@ final class PerfumeNoteFormatterTests: XCTestCase {
         XCTAssertTrue(viewModel.hasLocalizedNotes)
         XCTAssertEqual(viewModel.noteRows.first?.notes, "Bergamot, Blonde Woods, Редкая нота")
         let recommendationJSON = """
-        {"id":1,"brandName":"Brand","perfumeName":"Perfume","matchPercentage":90,
+        {"perfume":{"id":1,"name":"Perfume","brand":"Brand","brandID":7},"matchPercentage":90,
         "matchingNoteKeys":["bergamot","note:501","note:99"],
         "matchingNotes":["Bergamot","Blonde Woods","Редкая нота"]}
         """
@@ -69,7 +69,7 @@ final class PerfumeNoteFormatterTests: XCTestCase {
 
     func testDetailsRowsWithKeysRemainAvailableWithoutNewPerNoteFields() throws {
         let json = """
-        {"id":1,"brand":"Brand","perfumeName":"Perfume","notesLanguage":"ru",
+        {"perfume":{"id":1,"name":"Perfume","brand":"Brand","brandID":7},"notesLanguage":"ru",
         "topNotes":["Бергамот"],"middleNotes":[],"baseNotes":[],"topNoteKeys":["bergamot"]}
         """
         let response = try JSONDecoder().decode(PerfumeDetailsResponse.self, from: Data(json.utf8))
@@ -82,7 +82,7 @@ final class PerfumeNoteFormatterTests: XCTestCase {
     func testLegacyDetailsStillRespectLanguageAndEmptyPerNoteResponseIsUnavailable() throws {
         for extraFields in ["", ",\"topNoteItems\":[],\"middleNoteItems\":[],\"baseNoteItems\":[]"] {
             let json = """
-            {"id":1,"brand":"Brand","perfumeName":"Perfume","notesLanguage":"zz",
+            {"perfume":{"id":1,"name":"Perfume","brand":"Brand","brandID":7},"notesLanguage":"zz",
             "topNotes":["Unknown"],"middleNotes":[],"baseNotes":[]\(extraFields)}
             """
             let response = try JSONDecoder().decode(PerfumeDetailsResponse.self, from: Data(json.utf8))

@@ -5,14 +5,16 @@ import Vapor
 
 struct PerfumeRecommendation: Codable, Equatable {
     let perfume: PerfumeCard
-    let id: Int
-    let perfumeName: String
-    let brandName: String
     let matchingNotes: [String]
     let matchPercentage: Int
     let longevityScore: Int?
     let sillageScore: Int?
     var matchingNoteKeys: [String] = []
+
+    // Internal accessors derive identity from the card and are not encoded.
+    var id: Int { perfume.id }
+    var perfumeName: String { perfume.name }
+    var brandName: String { perfume.brand }
 }
 
 enum PerfumeRecommendationLoader {
@@ -361,9 +363,6 @@ extension PerfumeRecommendationLoader {
         return ScoredPerfumeRecommendation(
             recommendation: PerfumeRecommendation(
                 perfume: PerfumeCard(profile: perfumeProfile),
-                id: perfumeProfile.id,
-                perfumeName: perfumeProfile.perfumeName,
-                brandName: perfumeProfile.brandName,
                 matchingNotes: matchingNotes.map(\.name),
                 matchPercentage: matchPercentage,
                 longevityScore: perfumeProfile.longevityScore,

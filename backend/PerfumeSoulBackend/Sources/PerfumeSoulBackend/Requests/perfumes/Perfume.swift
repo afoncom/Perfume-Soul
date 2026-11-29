@@ -4,8 +4,10 @@ import Vapor
 
 struct Perfume: Codable, Equatable {
     let perfume: PerfumeCard
-    let id: Int
-    let name: String
+
+    // Internal accessors derive identity from the card and are not encoded.
+    var id: Int { perfume.id }
+    var name: String { perfume.name }
 }
 
 struct PerfumeSearchPage: Codable, Equatable {
@@ -15,9 +17,6 @@ struct PerfumeSearchPage: Codable, Equatable {
 
 struct PerfumeNotesResponse: Codable, Equatable {
     let perfume: PerfumeCard
-    let id: Int
-    let brand: String
-    let perfumeName: String
     let concentration: String?
     let fragranceFamily: String?
     let seasonProfile: String?
@@ -45,6 +44,11 @@ struct PerfumeNotesResponse: Codable, Equatable {
     var topNoteItems: [PerfumeNoteResponse] = []
     var middleNoteItems: [PerfumeNoteResponse] = []
     var baseNoteItems: [PerfumeNoteResponse] = []
+
+    // Internal accessors derive identity from the card and are not encoded.
+    var id: Int { perfume.id }
+    var brand: String { perfume.brand }
+    var perfumeName: String { perfume.name }
 }
 
 /// Per-note fallback for key-aware clients; legacy arrays keep their single-language contract.
@@ -186,9 +190,6 @@ enum PerfumeNotesLoader {
 
         return PerfumeNotesResponse(
             perfume: card,
-            id: card.id,
-            brand: perfume.brand.name,
-            perfumeName: perfume.perfumeName,
             concentration: perfume.concentration,
             fragranceFamily: perfume.fragranceFamily,
             seasonProfile: perfume.seasonProfile,
@@ -241,21 +242,7 @@ extension Perfume {
             return nil
         }
 
-        self.id = card.id
         self.perfume = card
-
-        let brandName = model.brand.name.trimmingCharacters(in: .whitespacesAndNewlines)
-        let perfumeName = model.perfumeName.trimmingCharacters(in: .whitespacesAndNewlines)
-
-        if perfumeName.localizedCaseInsensitiveContains(brandName), !brandName.isEmpty {
-            self.name = perfumeName
-        } else if brandName.isEmpty {
-            self.name = perfumeName
-        } else if perfumeName.isEmpty {
-            self.name = brandName
-        } else {
-            self.name = "\(brandName) \(perfumeName)"
-        }
     }
 }
 

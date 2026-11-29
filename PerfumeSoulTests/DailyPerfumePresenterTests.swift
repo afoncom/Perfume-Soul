@@ -618,9 +618,7 @@ private final class DailyPerfumeCollectionServiceMock: PerfumeCollectionService 
         self.stateStorage = stateStorage
         let dailyState = stateStorage.loadState()
         state = PerfumeCollectionState(
-            savedPerfumes: (dailyState?.savedPerfumes ?? []).map {
-                $0
-            },
+            savedPerfumes: dailyState?.savedPerfumes ?? [],
             dislikedPerfumeIDs: dailyState?.dislikedPerfumeIDs ?? []
         )
     }
@@ -629,7 +627,7 @@ private final class DailyPerfumeCollectionServiceMock: PerfumeCollectionService 
         state
     }
 
-    func save(_ perfume: Perfume, source: String?) {
+    func save(_ perfume: Perfume) {
         guard !state.savedPerfumes.contains(where: { $0.id == perfume.id }) else {
             return
         }

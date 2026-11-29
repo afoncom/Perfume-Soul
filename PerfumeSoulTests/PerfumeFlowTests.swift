@@ -10,7 +10,7 @@ final class PerfumeFlowTests: XCTestCase {
         defer { defaults.removePersistentDomain(forName: suite) }
         let perfume = Perfume(id: 42, name: "Blanche", brand: "Byredo", brandID: 7)
         PerfumeCollectionServiceImpl(storage: PerfumeCollectionStorageImpl(userDefaults: defaults))
-            .save(perfume, source: "manual")
+            .save(perfume)
         // Fresh service/store instances simulate a process restart; all network fakes fail.
         let collection = PerfumeCollectionServiceImpl(storage: PerfumeCollectionStorageImpl(userDefaults: defaults))
         let router = OfflineCardRouter()
@@ -64,6 +64,9 @@ final class PerfumeFlowTests: XCTestCase {
         )
         presenter.searchResultTapped(Perfume(id: 42, name: "One", brand: "Brand", brandID: 7), for: .left)
         presenter.searchResultTapped(Perfume(id: 43, name: "Two", brand: "Brand", brandID: 7), for: .right)
+        XCTAssertEqual(comparison.selectionTitle(for: .left), "Brand One")
+        XCTAssertEqual(comparison.leftSearchText, "Brand One")
+        XCTAssertTrue(comparison.selectionAccessibilityLabel(for: .left).contains("Brand One"))
         await presenter.compareTapped()
         let details = try await service.requestPerfumeDetails(perfumeID: 42)
         XCTAssertEqual(comparison.leftPerfume?.perfume, details.perfume)

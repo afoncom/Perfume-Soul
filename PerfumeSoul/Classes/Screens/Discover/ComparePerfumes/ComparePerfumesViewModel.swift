@@ -53,8 +53,12 @@ enum ComparePerfumeField: Hashable, Identifiable {
     }
 
     func selectionAccessibilityLabel(for field: ComparePerfumeField) -> String {
-        [title(for: field), selectedPerfume(for: field)?.name]
+        [title(for: field), selectedPerfume(for: field).map(PerfumeNameFormatter.nameWithBrand)]
             .compactMap { $0 }.joined(separator: ", ")
+    }
+
+    func selectionTitle(for field: ComparePerfumeField) -> String {
+        selectedPerfume(for: field).map(PerfumeNameFormatter.nameWithBrand) ?? title(for: field)
     }
 
     func isSharedNote(_ note: String, in notes: [String]) -> Bool {

@@ -559,47 +559,47 @@ and daily/recommended candidate contains the same catalog identity:
 name without a client-generated brand prefix. `brandID` is the real `perfumes.brand_id` foreign
 key. No migration, synthetic brand identity, or separate recommendation identity is needed.
 
-Existing flat fields remain temporarily for deployed clients. In particular, search `name`
-keeps its existing brand-prefixed display format, catalog keeps `id/name/brand/brandID`, and
-recommendations keep `id/perfumeName/brandName`. New clients should read identity from
-`perfume`. Scores, matching keys and explanations remain siblings. Existing response wrappers
-are unchanged. Lists omit full note pyramids, accords and story; scoring still reads these
-internally. Details keep localized notes, stable note keys, per-note language and metadata.
+Card identity exists only in `perfume`; flat identity duplicates and the iOS network
+fallback have been removed. Compatibility with older API clients is outside this change's
+requirements. Legacy local snapshots remain readable during local-data migration.
+Scores, matching keys and explanations remain siblings. Response wrappers are unchanged.
+Lists omit full note pyramids, accords and story; scoring still reads these internally.
+Details keep localized notes, stable note keys, per-note language and metadata.
 
 The examples below use the same illustrative catalog row (`id: 42`, `brand_id: 17`).
 
 `GET /perfumes?searchText=Velvet`:
 
 ```json
-{"items":[{"perfume":{"id":42,"name":"Velvet","brand":"House","brandID":17},"id":42,"name":"House Velvet"}],"hasMore":false}
+{"items":[{"perfume":{"id":42,"name":"Velvet","brand":"House","brandID":17}}],"hasMore":false}
 ```
 
 `GET /catalog/perfumes?brandID=17`:
 
 ```json
-{"items":[{"perfume":{"id":42,"name":"Velvet","brand":"House","brandID":17},"id":42,"name":"Velvet","brand":"House","brandID":17}],"hasMore":false}
+{"items":[{"perfume":{"id":42,"name":"Velvet","brand":"House","brandID":17}}],"hasMore":false}
 ```
 
 `GET /perfumes/recommendations?perfumeIDs=1` (optional nil scores are omitted):
 
 ```json
-[{"perfume":{"id":42,"name":"Velvet","brand":"House","brandID":17},"id":42,"perfumeName":"Velvet","brandName":"House","matchingNotes":["Bergamot"],"matchingNoteKeys":["bergamot"],"matchPercentage":72}]
+[{"perfume":{"id":42,"name":"Velvet","brand":"House","brandID":17},"matchingNotes":["Bergamot"],"matchingNoteKeys":["bergamot"],"matchPercentage":72}]
 ```
 
 `POST /personal-perfumes`:
 
 ```json
-[{"perfume":{"id":42,"name":"Velvet","brand":"House","brandID":17},"id":42,"perfumeName":"Velvet","brandName":"House","marketSegment":"daily","matchingNoteKeys":["bergamot"],"matchingAccordKeys":["fresh"],"matchPercentage":72}]
+[{"perfume":{"id":42,"name":"Velvet","brand":"House","brandID":17},"marketSegment":"daily","matchingNoteKeys":["bergamot"],"matchingAccordKeys":["fresh"],"matchPercentage":72}]
 ```
 
 Both `POST /daily-perfume/candidates` and `POST /recommended-perfumes/candidates`:
 
 ```json
-[{"perfume":{"id":42,"name":"Velvet","brand":"House","brandID":17},"id":42,"perfumeName":"Velvet","brandName":"House","natalScore":0.72}]
+[{"perfume":{"id":42,"name":"Velvet","brand":"House","brandID":17},"natalScore":0.72}]
 ```
 
 `GET /perfumes/42/notes` with `Accept-Language: en` (example with no optional metadata):
 
 ```json
-{"perfume":{"id":42,"name":"Velvet","brand":"House","brandID":17},"id":42,"brand":"House","perfumeName":"Velvet","accords":[],"notesLanguage":"en","topNotes":["Bergamot"],"middleNotes":[],"baseNotes":[],"topNoteKeys":["bergamot"],"middleNoteKeys":[],"baseNoteKeys":[],"topNoteItems":[{"key":"bergamot","name":"Bergamot","language":"en"}],"middleNoteItems":[],"baseNoteItems":[]}
+{"perfume":{"id":42,"name":"Velvet","brand":"House","brandID":17},"accords":[],"notesLanguage":"en","topNotes":["Bergamot"],"middleNotes":[],"baseNotes":[],"topNoteKeys":["bergamot"],"middleNoteKeys":[],"baseNoteKeys":[],"topNoteItems":[{"key":"bergamot","name":"Bergamot","language":"en"}],"middleNoteItems":[],"baseNoteItems":[]}
 ```

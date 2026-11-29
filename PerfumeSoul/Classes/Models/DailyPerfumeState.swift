@@ -17,15 +17,41 @@ enum DailyPerfumeReaction: String, Codable, Equatable {
 struct DailyPerfumeState: StorableViewState, Equatable {
     var profileCalculationCacheKey: String?
     var dayKey: String
-    var currentPerfume: Perfume?
+    var currentPerfume: Perfume? {
+        didSet { currentPerfumeID = currentPerfume?.id }
+    }
+    private(set) var currentPerfumeID: Int?
     var currentReaction: DailyPerfumeReaction?
     var shownPerfumeIDs: [Int]
-    var savedPerfumes: [Perfume]
+    var savedPerfumes: [Perfume] {
+        didSet {
+            savedPerfumeIDs = PerfumeStateCoding.updatingIDs(savedPerfumeIDs, from: oldValue, to: savedPerfumes)
+        }
+    }
+    private(set) var savedPerfumeIDs: [Int]
     var dislikedPerfumeIDs: [Int]
     var lastShownBrand: String?
+
+    init(
+        profileCalculationCacheKey: String?, dayKey: String, currentPerfume: Perfume?,
+        currentReaction: DailyPerfumeReaction?, shownPerfumeIDs: [Int], savedPerfumes: [Perfume],
+        dislikedPerfumeIDs: [Int], lastShownBrand: String?
+    ) {
+        self.profileCalculationCacheKey = profileCalculationCacheKey
+        self.dayKey = dayKey
+        self.currentPerfume = currentPerfume
+        self.currentPerfumeID = currentPerfume?.id
+        self.currentReaction = currentReaction
+        self.shownPerfumeIDs = shownPerfumeIDs
+        self.savedPerfumes = savedPerfumes
+        self.savedPerfumeIDs = savedPerfumes.map(\.id)
+        self.dislikedPerfumeIDs = dislikedPerfumeIDs
+        self.lastShownBrand = lastShownBrand
+    }
 }
 
 extension DailyPerfumeState: PerfumeCardState {
+    static let legacyCardKeys = ["currentPerfume", "savedPerfumes"]
     private enum CodingKeys: String, CodingKey {
         case profileCalculationCacheKey, dayKey, currentPerfume, currentPerfumeID, currentReaction
         case shownPerfumeIDs, savedPerfumes, savedPerfumeIDs, dislikedPerfumeIDs, lastShownBrand
@@ -45,6 +71,8 @@ extension DailyPerfumeState: PerfumeCardState {
         let legacySaved = try values.decodeIfPresent([Perfume].self, forKey: .savedPerfumes) ?? []
         let savedIDs = try values.decodeIfPresent([Int].self, forKey: .savedPerfumeIDs)
         savedPerfumes = PerfumeStateCoding.resolve(legacy: legacySaved, ids: savedIDs, store: store)
+        currentPerfumeID = currentID ?? legacyCurrent?.id
+        savedPerfumeIDs = savedIDs ?? legacySaved.map(\.id)
         profileCalculationCacheKey = try values.decodeIfPresent(String.self, forKey: .profileCalculationCacheKey)
         dayKey = try values.decode(String.self, forKey: .dayKey)
         currentReaction = try values.decodeIfPresent(DailyPerfumeReaction.self, forKey: .currentReaction)
@@ -55,10 +83,10 @@ extension DailyPerfumeState: PerfumeCardState {
 
     func encode(to encoder: Encoder) throws {
         var values = encoder.container(keyedBy: CodingKeys.self)
+        try values.encodeIfPresent(currentPerfumeID, forKey: .currentPerfumeID)
+        try values.encode(savedPerfumeIDs, forKey: .savedPerfumeIDs)
         if let store = encoder.userInfo[.perfumeStore] as? PerfumeStore {
             store.save((currentPerfume.map { [$0] } ?? []) + savedPerfumes)
-            try values.encodeIfPresent(currentPerfume?.id, forKey: .currentPerfumeID)
-            try values.encode(savedPerfumes.map(\.id), forKey: .savedPerfumeIDs)
         } else {
             try values.encodeIfPresent(currentPerfume, forKey: .currentPerfume)
             try values.encode(savedPerfumes, forKey: .savedPerfumes)

@@ -27,6 +27,18 @@ struct Perfume: Codable, Equatable, Identifiable {
     }
 
     init(from decoder: Decoder) throws {
-        self.init(response: try PerfumeResponse(from: decoder))
+        // Legacy aliases belong only to local snapshots, never to the API decoder.
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        let legacy = try decoder.container(keyedBy: LegacyKeys.self)
+        id = try values.decode(Int.self, forKey: .id)
+        name = try values.decodeIfPresent(String.self, forKey: .name)
+            ?? legacy.decode(String.self, forKey: .perfumeName)
+        brand = try values.decodeIfPresent(String.self, forKey: .brand)
+            ?? legacy.decodeIfPresent(String.self, forKey: .brandName) ?? ""
+        brandID = try values.decodeIfPresent(Int.self, forKey: .brandID)
+        imageURL = try values.decodeIfPresent(URL.self, forKey: .imageURL)
     }
+
+    private enum CodingKeys: String, CodingKey { case id, name, brand, brandID, imageURL }
+    private enum LegacyKeys: String, CodingKey { case perfumeName, brandName }
 }

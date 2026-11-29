@@ -339,7 +339,7 @@ private final class QuizProgressServiceMock: QuizProgressService {
 
 private final class PerfumeCollectionServiceMock: PerfumeCollectionService {
     func loadState() -> PerfumeCollectionState { .empty }
-    func save(_ perfume: Perfume, source: String?) { }
+    func save(_ perfume: Perfume) { }
     func removeSavedPerfume(id: Int) { }
     func dislikePerfume(id: Int) { }
     func clearState() { }

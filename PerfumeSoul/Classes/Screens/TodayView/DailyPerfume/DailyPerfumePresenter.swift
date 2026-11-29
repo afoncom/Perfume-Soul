@@ -87,7 +87,7 @@ extension DailyPerfumePresenterImpl: DailyPerfumePresenter {
     func saveCurrentPerfume() {
         mutateCurrentPerfume(
             { _, perfume in
-                self.collectionService.save(perfume, source: "dailyPerfume")
+                self.collectionService.save(perfume)
             },
             reaction: .saved
         )

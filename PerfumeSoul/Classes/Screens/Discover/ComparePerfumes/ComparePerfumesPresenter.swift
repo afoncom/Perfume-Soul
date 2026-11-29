@@ -74,10 +74,10 @@ extension ComparePerfumesPresenterImpl: ComparePerfumesPresenter {
         clearComparisonState()
         switch field {
         case .left:
-            viewModel.leftSearchText = perfume.name
+            viewModel.leftSearchText = PerfumeNameFormatter.nameWithBrand(perfume)
             viewModel.leftSelectedPerfume = perfume
         case .right:
-            viewModel.rightSearchText = perfume.name
+            viewModel.rightSearchText = PerfumeNameFormatter.nameWithBrand(perfume)
             viewModel.rightSelectedPerfume = perfume
         }
 

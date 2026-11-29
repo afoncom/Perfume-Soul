@@ -79,13 +79,7 @@ struct CatalogRoutes: RouteCollection {
             guard let card = PerfumeCard(model: perfume) else {
                 return nil
             }
-            return CatalogPerfumeResponse(
-                perfume: card,
-                id: card.id,
-                name: perfume.perfumeName,
-                brand: perfume.brand.name,
-                brandID: perfume.$brand.id
-            )
+            return CatalogPerfumeResponse(perfume: card)
         }
         return CatalogPageResponse(items: items, hasMore: results.count > limit)
     }
@@ -105,10 +99,6 @@ private struct CatalogBrandResponse: Content {
 
 private struct CatalogPerfumeResponse: Content {
     let perfume: PerfumeCard
-    let id: Int
-    let name: String
-    let brand: String
-    let brandID: Int
 }
 
 private struct CatalogPageResponse: Content {

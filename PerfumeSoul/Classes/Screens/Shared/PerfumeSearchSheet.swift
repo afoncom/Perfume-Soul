@@ -99,7 +99,7 @@ struct PerfumeSearchSheet: View {
                                 .overlay { PerfumeProductImage(perfumeID: perfume.id, loader: imageLoader) }
                                 .overlay { Rectangle().stroke(Color(.cardBorder), lineWidth: 1) }
                                 .accessibilityHidden(true)
-                            Text(perfume.name)
+                            Text(PerfumeNameFormatter.nameWithBrand(perfume))
                                 .font(.body)
                                 .fixedSize(horizontal: false, vertical: true)
                                 .frame(maxWidth: .infinity, alignment: .leading)

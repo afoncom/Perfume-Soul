@@ -35,7 +35,11 @@ final class ViewStateStorage<ViewState: StorableViewState> {
             return nil
         }
 
-        if state is any PerfumeCardState { saveState(state) }
+        if let cardState = ViewState.self as? any PerfumeCardState.Type,
+            let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+            cardState.legacyCardKeys.contains(where: { object[$0] != nil }) {
+            saveState(state)
+        }
         return state
     }
 

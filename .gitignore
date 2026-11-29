@@ -11,6 +11,9 @@ xcuserdata/
 
 ## Obj-C/Swift specific
 *.hmap
+*.swiftmodule
+*.swiftdoc
+*.swiftsourceinfo
 
 ## App packaging
 *.ipa
