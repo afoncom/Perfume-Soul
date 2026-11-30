@@ -163,7 +163,9 @@ extension SearchPerfumePresenterImpl: SearchPerfumePresenter {
     }
 
     private func refreshSaved() {
-        viewModel.savedPerfumes = collectionService.loadState().savedPerfumes
+        let collection = collectionService.loadState()
+        viewModel.savedPerfumes = collection.savedPerfumes
+        viewModel.savedIDs = Set(collection.entries.map(\.perfumeID))
     }
 
     private func invalidateSearch() {

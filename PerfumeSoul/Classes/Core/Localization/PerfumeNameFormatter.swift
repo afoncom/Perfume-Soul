@@ -2,9 +2,11 @@ import Foundation
 
 enum PerfumeNameFormatter {
     static func nameWithBrand(_ perfume: Perfume) -> String {
-        [perfume.brand, perfume.name]
-            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
-            .filter { !$0.isEmpty }
-            .joined(separator: " ")
+        let name = perfume.name.trimmingCharacters(in: .whitespacesAndNewlines)
+        let brand = perfume.brand.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !brand.isEmpty, !name.localizedCaseInsensitiveContains(brand) else {
+            return name
+        }
+        return name.isEmpty ? brand : "\(brand) \(name)"
     }
 }

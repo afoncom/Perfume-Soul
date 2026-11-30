@@ -36,6 +36,7 @@ struct CatalogBrandSection: Equatable {
     var perfumes: [Perfume] = []
     var brands: [CatalogBrand] = []
     var savedPerfumes: [Perfume] = []
+    var savedIDs: Set<Int> = []
     var favoriteBrandIDs: Set<Int> = []
     var errorMessage: String?
     var brandsErrorMessage: String?
@@ -52,10 +53,6 @@ struct CatalogBrandSection: Equatable {
 
     var query: String {
         searchText.trimmingCharacters(in: .whitespacesAndNewlines)
-    }
-
-    var savedIDs: Set<Int> {
-        Set(savedPerfumes.map(\.id))
     }
 
     var displayedPerfumes: [Perfume] {

@@ -259,7 +259,7 @@ extension DailyPerfumePresenterImpl {
         let collectionState = collectionService.loadState()
         return Set(
             state.shownPerfumeIDs
-                + collectionState.savedPerfumes.map(\.id)
+                + collectionState.entries.map(\.perfumeID)
                 + collectionState.dislikedPerfumeIDs
         )
             .sorted()
