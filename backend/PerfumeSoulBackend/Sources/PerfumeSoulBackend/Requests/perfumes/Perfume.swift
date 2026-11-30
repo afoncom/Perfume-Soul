@@ -3,8 +3,11 @@ import Foundation
 import Vapor
 
 struct Perfume: Codable, Equatable {
-    let id: Int
-    let name: String
+    let perfume: PerfumeCard
+
+    // Internal accessors derive identity from the card and are not encoded.
+    var id: Int { perfume.id }
+    var name: String { perfume.name }
 }
 
 struct PerfumeSearchPage: Codable, Equatable {
@@ -13,9 +16,7 @@ struct PerfumeSearchPage: Codable, Equatable {
 }
 
 struct PerfumeNotesResponse: Codable, Equatable {
-    let id: Int
-    let brand: String
-    let perfumeName: String
+    let perfume: PerfumeCard
     let concentration: String?
     let fragranceFamily: String?
     let seasonProfile: String?
@@ -43,6 +44,11 @@ struct PerfumeNotesResponse: Codable, Equatable {
     var topNoteItems: [PerfumeNoteResponse] = []
     var middleNoteItems: [PerfumeNoteResponse] = []
     var baseNoteItems: [PerfumeNoteResponse] = []
+
+    // Internal accessors derive identity from the card and are not encoded.
+    var id: Int { perfume.id }
+    var brand: String { perfume.brand }
+    var perfumeName: String { perfume.name }
 }
 
 /// Per-note fallback for key-aware clients; legacy arrays keep their single-language contract.
@@ -165,7 +171,7 @@ enum PerfumeNotesLoader {
             }
         }
 
-        guard let id = perfume.id else {
+        guard let card = PerfumeCard(model: perfume) else {
             return nil
         }
 
@@ -183,9 +189,7 @@ enum PerfumeNotesLoader {
         }
 
         return PerfumeNotesResponse(
-            id: id,
-            brand: perfume.brand.name,
-            perfumeName: perfume.perfumeName,
+            perfume: card,
             concentration: perfume.concentration,
             fragranceFamily: perfume.fragranceFamily,
             seasonProfile: perfume.seasonProfile,
@@ -234,24 +238,11 @@ enum PerfumeNotesLoader {
 
 extension Perfume {
     fileprivate init?(model: PerfumeModel) {
-        guard let id = model.id else {
+        guard let card = PerfumeCard(model: model) else {
             return nil
         }
 
-        self.id = id
-
-        let brandName = model.brand.name.trimmingCharacters(in: .whitespacesAndNewlines)
-        let perfumeName = model.perfumeName.trimmingCharacters(in: .whitespacesAndNewlines)
-
-        if perfumeName.localizedCaseInsensitiveContains(brandName), !brandName.isEmpty {
-            self.name = perfumeName
-        } else if brandName.isEmpty {
-            self.name = perfumeName
-        } else if perfumeName.isEmpty {
-            self.name = brandName
-        } else {
-            self.name = "\(brandName) \(perfumeName)"
-        }
+        self.perfume = card
     }
 }
 

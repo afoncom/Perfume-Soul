@@ -72,7 +72,7 @@ extension DailyPerfumeScreen {
 
     @ViewBuilder
     private func makePerfumeContent(
-        perfume: DailyPerfumeSummary,
+        perfume: Perfume,
         reaction: DailyPerfumeReaction
     ) -> some View {
         switch reaction {
@@ -83,7 +83,7 @@ extension DailyPerfumeScreen {
         }
     }
 
-    private func makePendingPerfumeContent(_ perfume: DailyPerfumeSummary) -> some View {
+    private func makePendingPerfumeContent(_ perfume: Perfume) -> some View {
         VStack(alignment: .leading, spacing: 24) {
             Button {
                 presenter.perfumeTapped(perfume)
@@ -100,12 +100,12 @@ extension DailyPerfumeScreen {
 
                     HStack(alignment: .top, spacing: 20) {
                         VStack(alignment: .leading, spacing: 8) {
-                            Text(perfume.brandName.uppercased())
+                            Text(perfume.brand.uppercased())
                                 .font(.caption.weight(.medium))
                                 .tracking(1)
                                 .foregroundStyle(Color(.descriptionText))
 
-                            Text(perfume.perfumeName)
+                            Text(perfume.name)
                                 .font(.title.weight(.medium))
                                 .tracking(-0.6)
                         }
@@ -154,7 +154,7 @@ extension DailyPerfumeScreen {
     }
 
     private func makeResolvedPerfumeContent(
-        perfume: DailyPerfumeSummary,
+        perfume: Perfume,
         reaction: DailyPerfumeReaction
     ) -> some View {
         VStack(alignment: .leading, spacing: 24) {
@@ -184,12 +184,12 @@ extension DailyPerfumeScreen {
             } label: {
                 HStack(alignment: .top, spacing: 20) {
                     VStack(alignment: .leading, spacing: 8) {
-                        Text(perfume.brandName.uppercased())
+                        Text(perfume.brand.uppercased())
                             .font(.caption.weight(.medium))
                             .tracking(1)
                             .foregroundStyle(Color(.descriptionText))
 
-                        Text(perfume.perfumeName)
+                        Text(perfume.name)
                             .font(.title.weight(.medium))
                             .tracking(-0.6)
                     }

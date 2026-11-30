@@ -96,7 +96,7 @@ struct DailyPerfumeLoaderTests {
             request: makeRequest(),
             perfumeProfiles: [
                 makeAirPerfume(id: 1, name: "Unclassified", segment: "unclassified", accordScale: 1),
-                PerfumeProfile(id: 2, perfumeName: "Minimal", brandName: "Brand", marketSegment: "daily"),
+                PerfumeProfile(id: 2, perfumeName: "Minimal", brandName: "Brand", brandID: 1, marketSegment: "daily"),
                 makeAirPerfume(id: 3, name: "Eligible", accordScale: 0.5)
             ]
         )
@@ -168,6 +168,7 @@ private extension DailyPerfumeLoaderTests {
             id: id,
             perfumeName: name,
             brandName: brand,
+            brandID: 1,
             longevityScore: 5,
             sillageScore: 5,
             topNotes: ["Мята", "Лаванда", "Мускус", "Бергамот"],
@@ -198,6 +199,7 @@ private extension DailyPerfumeLoaderTests {
             id: id,
             perfumeName: name,
             brandName: brand,
+            brandID: 1,
             topNotes: [note],
             accordWeights: ["smoky": 1],
             fragranceFamily: "smoky",

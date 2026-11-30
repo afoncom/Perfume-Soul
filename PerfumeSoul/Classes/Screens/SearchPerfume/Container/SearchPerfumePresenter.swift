@@ -18,8 +18,8 @@ protocol SearchPerfumePresenter {
     func selectBrand(_ brand: CatalogBrand?) async
     func retry() async
     func perfumeItemAppeared(id: Int) async
-    func perfumeTapped(_ perfume: CatalogPerfume)
-    func toggleSaved(_ perfume: CatalogPerfume)
+    func perfumeTapped(_ perfume: Perfume)
+    func toggleSaved(_ perfume: Perfume)
     func toggleBrand(_ brand: CatalogBrand)
 }
 
@@ -140,23 +140,15 @@ extension SearchPerfumePresenterImpl: SearchPerfumePresenter {
         await loadPerfumes(reset: false)
     }
 
-    func perfumeTapped(_ perfume: CatalogPerfume) {
-        router.showPerfumeDetailsScreen(perfume: perfume.searchItem)
+    func perfumeTapped(_ perfume: Perfume) {
+        router.showPerfumeDetailsScreen(perfume: perfume)
     }
 
-    func toggleSaved(_ perfume: CatalogPerfume) {
+    func toggleSaved(_ perfume: Perfume) {
         if viewModel.savedIDs.contains(perfume.id) {
             collectionService.removeSavedPerfume(id: perfume.id)
         } else {
-            collectionService.save(
-                PerfumeCollectionPerfume(
-                    id: perfume.id,
-                    perfumeName: perfume.name,
-                    brandName: perfume.brand,
-                    source: .manual,
-                    imageURL: perfume.imageURL
-                )
-            )
+            collectionService.save(perfume)
         }
         refreshSaved()
     }
@@ -171,7 +163,9 @@ extension SearchPerfumePresenterImpl: SearchPerfumePresenter {
     }
 
     private func refreshSaved() {
-        viewModel.savedPerfumes = collectionService.loadState().savedPerfumes
+        let collection = collectionService.loadState()
+        viewModel.savedPerfumes = collection.savedPerfumes
+        viewModel.savedIDs = Set(collection.entries.map(\.perfumeID))
     }
 
     private func invalidateSearch() {

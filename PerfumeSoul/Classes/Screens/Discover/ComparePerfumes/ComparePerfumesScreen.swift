@@ -104,7 +104,7 @@ struct ComparePerfumesScreen: View {
                         .overlay { Rectangle().stroke(Color(.cardBorder), lineWidth: 1) }
                         .accessibilityHidden(true)
                 }
-                Text(viewModel.selectedPerfume(for: field)?.name ?? viewModel.title(for: field))
+                Text(viewModel.selectionTitle(for: field))
                     .font(.body.weight(.medium))
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -217,7 +217,7 @@ struct ComparePerfumesScreen: View {
         .frame(maxWidth: .infinity)
     }
     
-    private func notesSection(left: ComparePerfume, right: ComparePerfume) -> some View {
+    private func notesSection(left: PerfumeDetails, right: PerfumeDetails) -> some View {
         VStack(alignment: .leading, spacing: 28) {
             Text(L10n.ComparePerfumes.notesCaption)
                 .font(.subheadline)
@@ -284,7 +284,7 @@ struct ComparePerfumesScreen: View {
         .frame(maxWidth: .infinity, alignment: .topLeading)
     }
 
-    private func wearSection(left: ComparePerfume, right: ComparePerfume) -> some View {
+    private func wearSection(left: PerfumeDetails, right: PerfumeDetails) -> some View {
         VStack(alignment: .leading, spacing: 32) {
             wearRow(
                 title: L10n.PerfumeDetails.longevityTitle,

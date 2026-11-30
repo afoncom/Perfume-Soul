@@ -3,6 +3,31 @@ import XCTest
 
 final class DailyPerfumePresenterTests: XCTestCase {
     @MainActor
+    func testSavedEntryWithoutCachedCardIsExcludedFromRequest() async throws {
+        let suite = "tests.daily.partial-cache.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let collectionStorage = PerfumeCollectionStorageImpl(userDefaults: defaults)
+        collectionStorage.saveState(PerfumeCollectionState(
+            savedPerfumes: [], dislikedPerfumeIDs: [], entries: [PerfumeCollectionEntry(perfumeID: 71)]
+        ))
+        let service = DailyPerfumeServiceMock(candidates: [])
+        let presenter = DailyPerfumePresenterImpl(
+            viewModel: DailyPerfumeViewModel(),
+            router: DailyPerfumeRouterMock(),
+            service: service,
+            profileService: DailyPerfumeProfileServiceMock(profile: makeProfile()),
+            stateStorage: ViewStateStorage(userDefaults: defaults, storableKey: "daily"),
+            collectionService: PerfumeCollectionServiceImpl(storage: collectionStorage),
+            dayKeyProvider: DailyPerfumeDayKeyProviderMock(),
+            selectionService: DailyPerfumeSelectionServiceImpl(randomSource: DailyPerfumeRandomSourceMock(value: 0.5))
+        )
+        await presenter.resolve()
+
+        XCTAssertEqual(service.requests.first?.excludedPerfumeIDs, [71])
+    }
+
+    @MainActor
     func testDeletedProfileIsNotRestoredByDelayedSuccessOrFailureAfterScreenCancellation() async {
         for fails in [false, true] {
             let profileService = DailyPerfumeProfileServiceMock(profile: makeProfile())
@@ -448,7 +473,7 @@ extension DailyPerfumePresenterTests {
         state: DailyPerfumeState? = nil
     ) -> ViewStateStorage<DailyPerfumeState> {
         let storage = ViewStateStorage<DailyPerfumeState>(
-            userDefaults: .standard,
+            userDefaults: UserDefaults(suiteName: "tests.cards.\(UUID().uuidString)")!,
             storableKey: "tests.dailyPerfume.\(UUID().uuidString)"
         )
         if let state {
@@ -492,27 +517,22 @@ extension DailyPerfumePresenterTests {
         )
     }
 
-    private func makeSummary(id: Int) -> DailyPerfumeSummary {
-        DailyPerfumeSummary(
+    private func makeSummary(id: Int) -> Perfume {
+        Perfume(
             id: id,
-            perfumeName: "Perfume \(id)",
-            brandName: "Brand \(id)"
+            name: "Perfume \(id)",
+            brand: "Brand \(id)"
         )
     }
 
-    private func makeCandidate(id: Int, score: Double) -> DailyPerfumeCandidateResponse {
-        DailyPerfumeCandidateResponse(
-            id: id,
-            perfumeName: "Perfume \(id)",
-            brandName: "Brand \(id)",
-            natalScore: score
-        )
+    private func makeCandidate(id: Int, score: Double) -> DailyPerfumeCandidate {
+        DailyPerfumeCandidate(perfume: Perfume(id: id, name: "Perfume \(id)", brand: "Brand \(id)"), natalScore: score)
     }
 }
 
 private final class DailyPerfumeRouterMock: DailyPerfumeRouter {
     @MainActor
-    func showPerfumeDetailsScreen(perfume: SearchPerfumeItem) { }
+    func showPerfumeDetailsScreen(perfume: Perfume) { }
 }
 
 private final class DailyPerfumeProfileServiceMock: ProfileService {
@@ -547,13 +567,13 @@ private final class DailyPerfumeServiceMock: DailyPerfumeService {
 
     var requests: [Request] = []
     var onRequest: ((Int) -> Void)?
-    let candidates: [DailyPerfumeCandidateResponse]
-    private var responses: [Result<[DailyPerfumeCandidateResponse], Error>]
+    let candidates: [DailyPerfumeCandidate]
+    private var responses: [Result<[DailyPerfumeCandidate], Error>]
     private let suspendsRequests: Bool
-    private var continuations: [CheckedContinuation<[DailyPerfumeCandidateResponse], Error>] = []
+    private var continuations: [CheckedContinuation<[DailyPerfumeCandidate], Error>] = []
 
     init(
-        candidates: [DailyPerfumeCandidateResponse],
+        candidates: [DailyPerfumeCandidate],
         suspendsRequests: Bool = false
     ) {
         self.candidates = candidates
@@ -561,7 +581,7 @@ private final class DailyPerfumeServiceMock: DailyPerfumeService {
         self.suspendsRequests = suspendsRequests
     }
 
-    init(responses: [Result<[DailyPerfumeCandidateResponse], Error>]) {
+    init(responses: [Result<[DailyPerfumeCandidate], Error>]) {
         candidates = []
         self.responses = responses
         suspendsRequests = false
@@ -572,7 +592,7 @@ private final class DailyPerfumeServiceMock: DailyPerfumeService {
         excludedPerfumeIDs: [Int],
         lastShownBrand: String?,
         limit: Int
-    ) async throws -> [DailyPerfumeCandidateResponse] {
+    ) async throws -> [DailyPerfumeCandidate] {
         requests.append(
             Request(
                 calculation: calculation,
@@ -600,7 +620,7 @@ private final class DailyPerfumeServiceMock: DailyPerfumeService {
         }
     }
 
-    func resumeRequests(with result: [DailyPerfumeCandidateResponse]? = nil) {
+    func resumeRequests(with result: [DailyPerfumeCandidate]? = nil) {
         let pending = continuations
         continuations = []
         pending.forEach { continuation in
@@ -623,9 +643,7 @@ private final class DailyPerfumeCollectionServiceMock: PerfumeCollectionService 
         self.stateStorage = stateStorage
         let dailyState = stateStorage.loadState()
         state = PerfumeCollectionState(
-            savedPerfumes: (dailyState?.savedPerfumes ?? []).map {
-                PerfumeCollectionPerfume(id: $0.id, perfumeName: $0.perfumeName, brandName: $0.brandName, source: .dailyPerfume)
-            },
+            savedPerfumes: dailyState?.savedPerfumes ?? [],
             dislikedPerfumeIDs: dailyState?.dislikedPerfumeIDs ?? []
         )
     }
@@ -634,11 +652,12 @@ private final class DailyPerfumeCollectionServiceMock: PerfumeCollectionService 
         state
     }
 
-    func save(_ perfume: PerfumeCollectionPerfume) {
+    func save(_ perfume: Perfume) {
         guard !state.savedPerfumes.contains(where: { $0.id == perfume.id }) else {
             return
         }
         state.savedPerfumes.append(perfume)
+        state.entries.append(PerfumeCollectionEntry(perfumeID: perfume.id))
     }
 
     func removeSavedPerfume(id: Int) { }

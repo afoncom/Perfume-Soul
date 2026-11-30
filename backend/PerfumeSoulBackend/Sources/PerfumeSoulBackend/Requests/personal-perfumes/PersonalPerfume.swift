@@ -33,15 +33,18 @@ struct PersonalPerfumesRequest: Content {
 }
 
 struct PersonalPerfumeResponse: Codable, Equatable {
-    let id: Int
-    let perfumeName: String
-    let brandName: String
+    let perfume: PerfumeCard
     let marketSegment: PersonalPerfumeMarketSegment
     let matchingNoteKeys: [String]
     let matchingAccordKeys: [String]
     let matchPercentage: Int
     let longevityScore: Int?
     let sillageScore: Int?
+
+    // Internal accessors derive identity from the card and are not encoded.
+    var id: Int { perfume.id }
+    var perfumeName: String { perfume.name }
+    var brandName: String { perfume.brand }
 }
 
 enum PersonalPerfumeMarketSegment: String, Codable, CaseIterable {
@@ -147,6 +150,7 @@ private struct ScoredPersonalPerfume {
 }
 
 struct RankedPersonalPerfume {
+    let perfume: PerfumeCard
     let id: Int
     let perfumeName: String
     let brandName: String
@@ -296,6 +300,7 @@ enum PersonalPerfumeScorer {
         )
             .map {
                 RankedPersonalPerfume(
+                    perfume: $0.response.perfume,
                     id: $0.response.id,
                     perfumeName: $0.response.perfumeName,
                     brandName: $0.response.brandName,
@@ -372,9 +377,7 @@ enum PersonalPerfumeScorer {
 
         return ScoredPersonalPerfume(
             response: PersonalPerfumeResponse(
-                id: perfumeProfile.id,
-                perfumeName: perfumeProfile.perfumeName,
-                brandName: perfumeProfile.brandName,
+                perfume: PerfumeCard(profile: perfumeProfile),
                 marketSegment: marketSegment,
                 matchingNoteKeys: matchingNoteKeys(
                     preference: preference,

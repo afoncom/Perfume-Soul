@@ -104,7 +104,7 @@ extension RecommendedPerfumeScreen {
         }
     }
 
-    private func makeInteractiveRail(_ perfumes: [DailyPerfumeSummary]) -> some View {
+    private func makeInteractiveRail(_ perfumes: [Perfume]) -> some View {
         ScrollView(.horizontal, showsIndicators: false) {
             LazyHStack(alignment: .top, spacing: 14) {
                 ForEach(Array(perfumes.enumerated()), id: \.element.id) { index, perfume in
@@ -126,7 +126,7 @@ extension RecommendedPerfumeScreen {
         .scrollTargetBehavior(.viewAligned(limitBehavior: .always))
     }
 
-    private func makeCard(perfume: DailyPerfumeSummary, index: Int) -> some View {
+    private func makeCard(perfume: Perfume, index: Int) -> some View {
         RecommendedPerfumeCompactCard(
             perfume: perfume,
             index: index,
@@ -149,7 +149,7 @@ extension RecommendedPerfumeScreen {
 }
 
 private struct RecommendedPerfumeCompactCard: View {
-    let perfume: DailyPerfumeSummary
+    let perfume: Perfume
     let index: Int
     let imageLoader: PerfumeImageLoader
     let onSelect: () -> Void
@@ -212,13 +212,13 @@ private struct RecommendedPerfumeCompactCard: View {
 
             Spacer(minLength: 8)
 
-            Text(perfume.brandName.uppercased())
+            Text(perfume.brand.uppercased())
                 .font(.caption2.weight(.medium))
                 .tracking(0.8)
                 .foregroundStyle(Color(.descriptionText))
                 .lineLimit(1)
 
-            Text(perfume.perfumeName)
+            Text(perfume.name)
                 .font(.headline)
                 .tracking(-0.2)
                 .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)

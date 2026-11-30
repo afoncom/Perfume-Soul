@@ -12,7 +12,7 @@ import Observation
 enum DailyPerfumeViewState: Equatable {
     case loading
     case missingProfile
-    case content(DailyPerfumeSummary, DailyPerfumeReaction)
+    case content(Perfume, DailyPerfumeReaction)
     case exhausted
     case failed
 }

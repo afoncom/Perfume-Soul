@@ -41,7 +41,7 @@ final class PerfumeImageLoaderTests: XCTestCase {
         configuration.protocolClasses = [ImageURLProtocol.self]
         let session = URLSession(configuration: configuration)
         let url = try XCTUnwrap(URL(string: "https://example.com/bottle.png"))
-        let perfume = CatalogPerfume(id: 10, name: "One", brand: "Brand", brandID: nil)
+        let perfume = Perfume(id: 10, name: "One", brand: "Brand", brandID: nil)
         let first = PerfumeImageLoader(session: session, cacheDirectory: directory) { _ in url }
         let originalResult = try await first.image(for: perfume)
         let original = try XCTUnwrap(originalResult)
@@ -67,7 +67,7 @@ final class PerfumeImageLoaderTests: XCTestCase {
             return url
         }
         let first = try await loader.image(for: 10)
-        let catalog = CatalogPerfume(id: 10, name: "One", brand: "Brand", brandID: nil)
+        let catalog = Perfume(id: 10, name: "One", brand: "Brand", brandID: nil)
         let second = try await loader.image(for: catalog)
         let image = try XCTUnwrap(first)
         XCTAssertTrue(image === second)
@@ -105,7 +105,7 @@ final class PerfumeImageLoaderTests: XCTestCase {
             return nil
         }
         let first = try await loader.image(for: 10)
-        let catalog = CatalogPerfume(id: 10, name: "One", brand: "Brand", brandID: nil)
+        let catalog = Perfume(id: 10, name: "One", brand: "Brand", brandID: nil)
         let second = try await loader.image(for: catalog)
         XCTAssertNil(first)
         XCTAssertNil(second)
@@ -115,12 +115,12 @@ final class PerfumeImageLoaderTests: XCTestCase {
     func testMissingAndInvalidImageURLsDoNotBreakCatalogPage() throws {
         let data = Data("""
         {"items":[
-            {"id":1,"name":"One","brand":"Brand"},
-            {"id":2,"name":"Two","brand":"Brand","imageURL":"relative/path"},
-            {"id":3,"name":"Three","brand":"Brand","imageURL":"https://example.com/3.png"}
+            {"perfume":{"id":1,"name":"One","brand":"Brand","brandID":7}},
+            {"perfume":{"id":2,"name":"Two","brand":"Brand","brandID":7,"imageURL":"relative/path"}},
+            {"perfume":{"id":3,"name":"Three","brand":"Brand","brandID":7,"imageURL":"https://example.com/3.png"}}
         ],"hasMore":false}
         """.utf8)
-        let page = try JSONDecoder().decode(CatalogPage.self, from: data)
+        let page = try JSONDecoder().decode(CatalogPageResponse.self, from: data)
         XCTAssertNil(page.items[0].imageURL)
         XCTAssertNil(page.items[1].imageURL)
         XCTAssertEqual(page.items[2].imageURL?.absoluteString, "https://example.com/3.png")

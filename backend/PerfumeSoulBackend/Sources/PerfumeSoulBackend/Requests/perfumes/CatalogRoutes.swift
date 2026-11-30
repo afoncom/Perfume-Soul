@@ -76,15 +76,10 @@ struct CatalogRoutes: RouteCollection {
         }
         let results = try await query.all()
         let items = results.prefix(limit).compactMap { perfume -> CatalogPerfumeResponse? in
-            guard let id = perfume.id else {
+            guard let card = PerfumeCard(model: perfume) else {
                 return nil
             }
-            return CatalogPerfumeResponse(
-                id: id,
-                name: perfume.perfumeName,
-                brand: perfume.brand.name,
-                brandID: perfume.$brand.id
-            )
+            return CatalogPerfumeResponse(perfume: card)
         }
         return CatalogPageResponse(items: items, hasMore: results.count > limit)
     }
@@ -103,10 +98,7 @@ private struct CatalogBrandResponse: Content {
 }
 
 private struct CatalogPerfumeResponse: Content {
-    let id: Int
-    let name: String
-    let brand: String
-    let brandID: Int
+    let perfume: PerfumeCard
 }
 
 private struct CatalogPageResponse: Content {

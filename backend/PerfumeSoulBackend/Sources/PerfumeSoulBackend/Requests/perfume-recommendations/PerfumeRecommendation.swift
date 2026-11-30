@@ -4,14 +4,17 @@ import Foundation
 import Vapor
 
 struct PerfumeRecommendation: Codable, Equatable {
-    let id: Int
-    let perfumeName: String
-    let brandName: String
+    let perfume: PerfumeCard
     let matchingNotes: [String]
     let matchPercentage: Int
     let longevityScore: Int?
     let sillageScore: Int?
     var matchingNoteKeys: [String] = []
+
+    // Internal accessors derive identity from the card and are not encoded.
+    var id: Int { perfume.id }
+    var perfumeName: String { perfume.name }
+    var brandName: String { perfume.brand }
 }
 
 enum PerfumeRecommendationLoader {
@@ -76,6 +79,7 @@ enum PerfumeProfilePageLoader {
             SELECT
                 p.id,
                 p.perfume_name,
+                p.brand_id,
                 b.brand AS brand_name,
                 p.longevity_score,
                 p.sillage_score,
@@ -358,9 +362,7 @@ extension PerfumeRecommendationLoader {
 
         return ScoredPerfumeRecommendation(
             recommendation: PerfumeRecommendation(
-                id: perfumeProfile.id,
-                perfumeName: perfumeProfile.perfumeName,
-                brandName: perfumeProfile.brandName,
+                perfume: PerfumeCard(profile: perfumeProfile),
                 matchingNotes: matchingNotes.map(\.name),
                 matchPercentage: matchPercentage,
                 longevityScore: perfumeProfile.longevityScore,
@@ -743,6 +745,7 @@ struct SimilarPerfumeProfileRow: Decodable {
     let id: Int
     let perfumeName: String
     let brandName: String
+    let brandID: Int
     let longevityScore: Int?
     let sillageScore: Int?
     let concentration: String?
@@ -760,6 +763,7 @@ struct SimilarPerfumeProfileRow: Decodable {
         case id
         case perfumeName = "perfume_name"
         case brandName = "brand_name"
+        case brandID = "brand_id"
         case longevityScore = "longevity_score"
         case sillageScore = "sillage_score"
         case concentration = "concentration"
@@ -796,6 +800,7 @@ struct SimilarPerfumeProfileRow: Decodable {
             id: id,
             perfumeName: perfumeName,
             brandName: brandName,
+            brandID: brandID,
             longevityScore: longevityScore,
             sillageScore: sillageScore,
             concentration: concentration,
@@ -859,6 +864,7 @@ struct PerfumeProfile: Sendable {
     let id: Int
     let perfumeName: String
     let brandName: String
+    let brandID: Int
     let longevityScore: Int?
     let sillageScore: Int?
     private(set) var notes: [PerfumeProfileNoteEntry]
@@ -896,6 +902,7 @@ struct PerfumeProfile: Sendable {
         id: Int,
         perfumeName: String,
         brandName: String,
+        brandID: Int,
         longevityScore: Int? = nil,
         sillageScore: Int? = nil,
         topNotes: [String] = [],
@@ -915,6 +922,7 @@ struct PerfumeProfile: Sendable {
         self.id = id
         self.perfumeName = perfumeName
         self.brandName = brandName
+        self.brandID = brandID
         self.longevityScore = longevityScore
         self.sillageScore = sillageScore
         self.notes = [(PerfumeNoteType.top, topNotes), (.middle, middleNotes), (.base, baseNotes)].flatMap { type, names in
@@ -942,6 +950,7 @@ struct PerfumeProfile: Sendable {
         id: Int,
         perfumeName: String,
         brandName: String,
+        brandID: Int,
         longevityScore: Int?,
         sillageScore: Int?,
         concentration: String?,
@@ -965,6 +974,7 @@ struct PerfumeProfile: Sendable {
             id: id,
             perfumeName: perfumeName,
             brandName: brandName,
+            brandID: brandID,
             longevityScore: longevityScore,
             sillageScore: sillageScore,
             topNotes: sortedNotes.filter { $0.noteType == .top }.map(\.name),
@@ -1004,6 +1014,7 @@ struct PerfumeProfile: Sendable {
             id: id,
             perfumeName: model.perfumeName,
             brandName: model.brand.name,
+            brandID: model.$brand.id,
             longevityScore: model.longevityScore,
             sillageScore: model.sillageScore,
             concentration: model.concentration,

@@ -2,12 +2,12 @@ import SwiftUI
 
 struct PerfumeSearchSheet: View {
     let title: String
-    let results: [SearchPerfumeItem]
+    let results: [Perfume]
     let imageLoader: PerfumeImageLoader
     let isSearching: Bool
     let errorMessage: String?
     let search: (String) async -> Void
-    let select: (SearchPerfumeItem) -> Void
+    let select: (Perfume) -> Void
 
     @Environment(\.dismiss) private var dismiss
     @FocusState private var isFocused: Bool
@@ -99,7 +99,7 @@ struct PerfumeSearchSheet: View {
                                 .overlay { PerfumeProductImage(perfumeID: perfume.id, loader: imageLoader) }
                                 .overlay { Rectangle().stroke(Color(.cardBorder), lineWidth: 1) }
                                 .accessibilityHidden(true)
-                            Text(perfume.name)
+                            Text(PerfumeNameFormatter.nameWithBrand(perfume))
                                 .font(.body)
                                 .fixedSize(horizontal: false, vertical: true)
                                 .frame(maxWidth: .infinity, alignment: .leading)

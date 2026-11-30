@@ -10,7 +10,7 @@ import Foundation
 protocol PerfumeDetailsPresenter {
     func onAppear() async
     func retryTapped() async
-    @MainActor func savePerfume(brandName: String)
+    @MainActor func savePerfume()
 }
 
 @MainActor
@@ -46,28 +46,21 @@ extension PerfumeDetailsPresenterImpl: PerfumeDetailsPresenter {
         await loadPerfumeDetails()
     }
 
-    func savePerfume(brandName: String) {
+    func savePerfume() {
         if viewModel.isSaved {
             collectionService.removeSavedPerfume(id: viewModel.perfume.id)
             updateSavedPerfumeState()
             return
         }
-        collectionService.save(
-            PerfumeCollectionPerfume(
-                id: viewModel.perfume.id,
-                perfumeName: viewModel.perfumeDetails?.name ?? viewModel.perfume.name,
-                brandName: brandName,
-                source: .manual
-            )
-        )
+        collectionService.save(viewModel.displayPerfume)
         updateSavedPerfumeState()
     }
 }
 
 extension PerfumeDetailsPresenterImpl {
     private func updateSavedPerfumeState() {
-        viewModel.isSaved = collectionService.loadState().savedPerfumes.contains {
-            $0.id == viewModel.perfume.id
+        viewModel.isSaved = collectionService.loadState().entries.contains {
+            $0.perfumeID == viewModel.perfume.id
         }
     }
 

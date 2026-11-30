@@ -7,6 +7,6 @@
 //
 
 struct SearchPerfumePage {
-    let items: [SearchPerfumeItem]
+    let items: [Perfume]
     let hasMore: Bool
 }

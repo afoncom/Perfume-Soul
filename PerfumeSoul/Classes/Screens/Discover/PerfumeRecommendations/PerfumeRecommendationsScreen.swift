@@ -63,7 +63,7 @@ extension PerfumeRecommendationsScreen {
         }
     }
 
-    private func makeBasePerfumeItem(perfume: SearchPerfumeItem) -> some View {
+    private func makeBasePerfumeItem(perfume: Perfume) -> some View {
         VStack(spacing: 8) {
             RoundedRectangle(cornerRadius: 18, style: .continuous)
                 .fill(Color(.placeholderMedium))
@@ -152,12 +152,12 @@ extension PerfumeRecommendationsScreen {
                 .overlay { PerfumeProductImage(perfumeID: perfume.id, loader: imageLoader) }
 
             VStack(alignment: .leading, spacing: 6) {
-                Text(perfume.perfumeName)
+                Text(perfume.perfume.name)
                     .font(.headline)
                     .foregroundStyle(Color(.textPrimary))
                     .fixedSize(horizontal: false, vertical: true)
 
-                Text(perfume.brandName)
+                Text(perfume.perfume.brand)
                     .font(.subheadline)
                     .foregroundStyle(Color(.textSecondary))
 

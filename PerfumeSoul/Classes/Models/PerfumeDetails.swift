@@ -13,9 +13,10 @@ struct PerfumeAccord {
 }
 
 struct PerfumeDetails {
-    let id: Int
-    let brand: String
-    let name: String
+    let perfume: Perfume
+    var id: Int { perfume.id }
+    var brand: String { perfume.brand }
+    var name: String { perfume.name }
     let concentration: String?
     let fragranceFamily: String?
     let seasonProfile: String?
@@ -46,9 +47,7 @@ extension PerfumeDetails {
         languageCode: String = SupportedAppLanguage.currentCode,
         bundle: Bundle = .main
     ) {
-        self.id = response.id
-        self.brand = response.brand
-        self.name = response.perfumeName
+        self.perfume = Perfume(response: response.perfume)
         self.concentration = response.concentration
         self.fragranceFamily = response.fragranceFamily
         self.seasonProfile = response.seasonProfile

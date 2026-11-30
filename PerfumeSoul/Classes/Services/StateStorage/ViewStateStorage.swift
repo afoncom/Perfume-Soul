@@ -22,6 +22,9 @@ final class ViewStateStorage<ViewState: StorableViewState> {
     ) {
         self.userDefaults = userDefaults
         self.storableKey = storableKey
+        let perfumeStore = PerfumeStore(userDefaults: userDefaults)
+        decoder.userInfo[.perfumeStore] = perfumeStore
+        encoder.userInfo[.perfumeStore] = perfumeStore
     }
 
     func loadState() -> ViewState? {
@@ -32,6 +35,11 @@ final class ViewStateStorage<ViewState: StorableViewState> {
             return nil
         }
 
+        if let cardState = ViewState.self as? any PerfumeCardState.Type,
+            let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+            cardState.legacyCardKeys.contains(where: { object[$0] != nil }) {
+            saveState(state)
+        }
         return state
     }
 

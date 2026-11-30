@@ -250,30 +250,6 @@ final class PerfumeDetailsTextFormatterTests: XCTestCase {
         middleNotes: [String] = [],
         baseNotes: [String] = []
     ) -> PerfumeDetails {
-        PerfumeDetails(
-            id: 1,
-            brand: "Brand",
-            name: "Perfume",
-            concentration: nil,
-            fragranceFamily: nil,
-            seasonProfile: nil,
-            occasionProfile: nil,
-            styleProfile: nil,
-            genderProfile: nil,
-            moodProfile: nil,
-            longevityScore: nil,
-            sillageScore: nil,
-            releaseYear: nil,
-            perfumer: nil,
-            shortDescription: shortDescription,
-            recommendationReason: recommendationReason,
-            fullStory: fullStory,
-            accords: accords,
-            notesLanguage: notesLanguage,
-            topNotes: topNotes,
-            middleNotes: middleNotes,
-            baseNotes: baseNotes,
-            imageURL: nil
-        )
+        PerfumeDetails(perfume: Perfume(id: 1, name: "Perfume", brand: "Brand"), concentration: nil, fragranceFamily: nil, seasonProfile: nil, occasionProfile: nil, styleProfile: nil, genderProfile: nil, moodProfile: nil, longevityScore: nil, sillageScore: nil, releaseYear: nil, perfumer: nil, shortDescription: shortDescription, recommendationReason: recommendationReason, fullStory: fullStory, accords: accords, notesLanguage: notesLanguage, topNotes: topNotes, middleNotes: middleNotes, baseNotes: baseNotes, imageURL: nil)
     }
 }

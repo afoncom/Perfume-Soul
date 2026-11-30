@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct CatalogPerfumeImage: View {
-    let perfume: CatalogPerfume
+    let perfume: Perfume
     let loader: PerfumeImageLoader
 
     var body: some View {

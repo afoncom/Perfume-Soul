@@ -33,9 +33,10 @@ struct CatalogBrandSection: Equatable {
     var tab: CatalogTab = .perfumes
     var showsSavedBrands = false
     var selectedBrand: CatalogBrand?
-    var perfumes: [CatalogPerfume] = []
+    var perfumes: [Perfume] = []
     var brands: [CatalogBrand] = []
-    var savedPerfumes: [PerfumeCollectionPerfume] = []
+    var savedPerfumes: [Perfume] = []
+    var savedIDs: Set<Int> = []
     var favoriteBrandIDs: Set<Int> = []
     var errorMessage: String?
     var brandsErrorMessage: String?
@@ -54,17 +55,12 @@ struct CatalogBrandSection: Equatable {
         searchText.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    var savedIDs: Set<Int> {
-        Set(savedPerfumes.map(\.id))
-    }
-
-    var displayedPerfumes: [CatalogPerfume] {
+    var displayedPerfumes: [Perfume] {
         guard tab == .saved else {
             return perfumes
         }
         return savedPerfumes
-            .filter { query.isEmpty || $0.perfumeName.localizedStandardContains(query) || $0.brandName.localizedStandardContains(query) }
-            .map { CatalogPerfume(id: $0.id, name: $0.perfumeName, brand: $0.brandName, brandID: nil, imageURL: $0.imageURL) }
+            .filter { query.isEmpty || $0.name.localizedStandardContains(query) || $0.brand.localizedStandardContains(query) }
             .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
     }
 

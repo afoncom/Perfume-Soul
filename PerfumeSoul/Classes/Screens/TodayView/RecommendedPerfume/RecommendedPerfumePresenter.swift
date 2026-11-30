@@ -3,8 +3,8 @@ import Foundation
 protocol RecommendedPerfumePresenter {
     func resolve() async
     func retry() async
-    @MainActor func perfumeTapped(_ perfume: DailyPerfumeSummary)
-    @MainActor func savePerfume(_ perfume: DailyPerfumeSummary)
+    @MainActor func perfumeTapped(_ perfume: Perfume)
+    @MainActor func savePerfume(_ perfume: Perfume)
 }
 
 final class RecommendedPerfumePresenterImpl {
@@ -52,27 +52,33 @@ extension RecommendedPerfumePresenterImpl: RecommendedPerfumePresenter {
         }
         let topIDs = topStorage.loadPerfumeIDs()
         let collection = collectionService.loadState()
-        let exclusions = Set(topIDs + collection.savedPerfumes.map(\.id) + collection.dislikedPerfumeIDs)
+        let exclusions = Set(topIDs + collection.entries.map(\.perfumeID) + collection.dislikedPerfumeIDs)
         let excludedPerfumeIDs = exclusions.sorted()
         let weekKey = Self.currentWeekKey(todayDate: viewModel.todayDate)
 
         let storedState = stateStorage.loadState()
-        var fallbackPerfumes: [DailyPerfumeSummary] = []
+        var fallbackPerfumes: [Perfume] = []
+        var fallbackPerfumeIDs: [Int] = []
+        var fallbackReserve: [Perfume] = []
+        var fallbackReserveIDs: [Int] = []
 
         if let state = storedState,
             state.profileCalculationCacheKey == profile.profileCalculationCacheKey,
             state.topPerfumeIDs == topIDs,
             state.weekKey == weekKey {
-            let valid = state.perfumes.filter { !exclusions.contains($0.id) }
-            let validReserve = state.reservePerfumes.filter { perfume in
-                !exclusions.contains(perfume.id) && !valid.contains { $0.id == perfume.id }
+            let cards = Self.cardsByID(state.perfumes + state.reservePerfumes)
+            let validIDs = state.perfumeIDs.filter { !exclusions.contains($0) }
+            let validReserveIDs = state.reservePerfumeIDs.filter { id in
+                !exclusions.contains(id) && !validIDs.contains(id)
             }
-            let replacementCount = max(0, Self.visibleCount - valid.count)
-            let replacements = Array(validReserve.prefix(replacementCount))
-            let perfumes = valid + replacements
-            let reserve = Array(validReserve.dropFirst(replacements.count))
+            let replacementCount = max(0, Self.visibleCount - validIDs.count)
+            let replacements = Array(validReserveIDs.prefix(replacementCount))
+            let perfumeIDs = validIDs + replacements
+            let reserveIDs = Array(validReserveIDs.dropFirst(replacements.count))
+            let perfumes = perfumeIDs.compactMap { cards[$0] }
+            let reserve = reserveIDs.compactMap { cards[$0] }
 
-            if perfumes != state.perfumes || reserve != state.reservePerfumes {
+            if perfumeIDs != state.perfumeIDs || reserveIDs != state.reservePerfumeIDs {
                 stateStorage.saveState(
                     RecommendedPerfumeState(
                         perfumes: perfumes,
@@ -80,17 +86,22 @@ extension RecommendedPerfumePresenterImpl: RecommendedPerfumePresenter {
                         topPerfumeIDs: topIDs,
                         profileCalculationCacheKey: profile.profileCalculationCacheKey,
                         weekKey: weekKey,
-                        resolvedExcludedPerfumeIDs: state.resolvedExcludedPerfumeIDs
+                        resolvedExcludedPerfumeIDs: state.resolvedExcludedPerfumeIDs,
+                        perfumeIDs: perfumeIDs,
+                        reservePerfumeIDs: reserveIDs
                     )
                 )
             }
 
-            if perfumes.count == Self.visibleCount {
+            if perfumeIDs.count == Self.visibleCount {
                 await show(perfumes)
                 return
             }
 
             fallbackPerfumes = perfumes
+            fallbackPerfumeIDs = perfumeIDs
+            fallbackReserve = reserve
+            fallbackReserveIDs = reserveIDs
 
             if state.resolvedExcludedPerfumeIDs == excludedPerfumeIDs {
                 await show(fallbackPerfumes)
@@ -104,6 +115,7 @@ extension RecommendedPerfumePresenterImpl: RecommendedPerfumePresenter {
                     .filter { !exclusions.contains($0.id) }
                     .prefix(8)
             )
+            fallbackPerfumeIDs = fallbackPerfumes.map(\.id)
         }
 
         let stateBeforeRequest = stateStorage.loadState()
@@ -114,15 +126,10 @@ extension RecommendedPerfumePresenterImpl: RecommendedPerfumePresenter {
                 excludedPerfumeIDs: excludedPerfumeIDs,
                 limit: Self.candidateLimit
             )
-            let candidates = responses.map {
-                DailyPerfumeSummary(
-                    id: $0.id,
-                    perfumeName: $0.perfumeName,
-                    brandName: $0.brandName
-                )
-            }
+            let candidates = responses.map(\.perfume)
+            let retainedIDs = Set(fallbackPerfumeIDs + fallbackReserveIDs)
             let additions = candidates.filter { candidate in
-                !exclusions.contains(candidate.id) && !fallbackPerfumes.contains { $0.id == candidate.id }
+                !exclusions.contains(candidate.id) && !retainedIDs.contains(candidate.id)
             }
 
             guard isRequestStateCurrent(
@@ -134,8 +141,12 @@ extension RecommendedPerfumePresenterImpl: RecommendedPerfumePresenter {
                 return
             }
 
-            let perfumes = Array((fallbackPerfumes + additions).prefix(Self.visibleCount))
-            let reserve = Array(additions.dropFirst(max(0, Self.visibleCount - fallbackPerfumes.count)))
+            let cards = Self.cardsByID(fallbackPerfumes + fallbackReserve + candidates)
+            let allIDs = fallbackPerfumeIDs + fallbackReserveIDs + additions.map(\.id)
+            let perfumeIDs = Array(allIDs.prefix(Self.visibleCount))
+            let reserveIDs = Array(allIDs.dropFirst(Self.visibleCount))
+            let perfumes = perfumeIDs.compactMap { cards[$0] }
+            let reserve = reserveIDs.compactMap { cards[$0] }
             stateStorage.saveState(
                 RecommendedPerfumeState(
                     perfumes: perfumes,
@@ -143,7 +154,9 @@ extension RecommendedPerfumePresenterImpl: RecommendedPerfumePresenter {
                     topPerfumeIDs: topIDs,
                     profileCalculationCacheKey: profile.profileCalculationCacheKey,
                     weekKey: weekKey,
-                    resolvedExcludedPerfumeIDs: excludedPerfumeIDs
+                    resolvedExcludedPerfumeIDs: excludedPerfumeIDs,
+                    perfumeIDs: perfumeIDs,
+                    reservePerfumeIDs: reserveIDs
                 )
             )
             await show(perfumes)
@@ -169,19 +182,12 @@ extension RecommendedPerfumePresenterImpl: RecommendedPerfumePresenter {
         await resolve()
     }
 
-    @MainActor func perfumeTapped(_ perfume: DailyPerfumeSummary) {
-        router.showPerfumeDetailsScreen(perfume: SearchPerfumeItem(id: perfume.id, name: perfume.perfumeName))
+    @MainActor func perfumeTapped(_ perfume: Perfume) {
+        router.showPerfumeDetailsScreen(perfume: perfume)
     }
 
-    @MainActor func savePerfume(_ perfume: DailyPerfumeSummary) {
-        collectionService.save(
-            PerfumeCollectionPerfume(
-                id: perfume.id,
-                perfumeName: perfume.perfumeName,
-                brandName: perfume.brandName,
-                source: .manual
-            )
-        )
+    @MainActor func savePerfume(_ perfume: Perfume) {
+        collectionService.save(perfume)
         guard var state = stateStorage.loadState() else {
             if case var .content(perfumes) = viewModel.state {
                 perfumes.removeAll { $0.id == perfume.id }
@@ -202,7 +208,11 @@ extension RecommendedPerfumePresenterImpl: RecommendedPerfumePresenter {
 }
 
 extension RecommendedPerfumePresenterImpl {
-    private func show(_ perfumes: [DailyPerfumeSummary]) async {
+    private static func cardsByID(_ perfumes: [Perfume]) -> [Int: Perfume] {
+        Dictionary(perfumes.map { ($0.id, $0) }) { _, latest in latest }
+    }
+
+    private func show(_ perfumes: [Perfume]) async {
         await setState(perfumes.isEmpty ? .empty : .content(perfumes))
     }
 

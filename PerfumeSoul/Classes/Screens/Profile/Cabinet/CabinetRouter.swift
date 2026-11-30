@@ -9,7 +9,7 @@
 import UIKit
 
 protocol CabinetRouter {
-    @MainActor func showPerfumeDetailsScreen(perfume: SearchPerfumeItem)
+    @MainActor func showPerfumeDetailsScreen(perfume: Perfume)
 }
 
 final class CabinetRouterImpl {
@@ -29,7 +29,7 @@ final class CabinetRouterImpl {
 }
 
 extension CabinetRouterImpl: CabinetRouter {
-    @MainActor func showPerfumeDetailsScreen(perfume: SearchPerfumeItem) {
+    @MainActor func showPerfumeDetailsScreen(perfume: Perfume) {
         navigationController?.pushViewController(
             PerfumeDetailsModule.build(
                 perfume: perfume,

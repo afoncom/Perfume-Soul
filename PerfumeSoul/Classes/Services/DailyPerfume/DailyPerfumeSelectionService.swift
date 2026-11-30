@@ -20,8 +20,8 @@ struct SystemDailyPerfumeRandomSource: DailyPerfumeRandomSource {
 
 protocol DailyPerfumeSelectionService {
     func selectCandidate(
-        from candidates: [DailyPerfumeCandidateResponse]
-    ) -> DailyPerfumeCandidateResponse?
+        from candidates: [DailyPerfumeCandidate]
+    ) -> DailyPerfumeCandidate?
 }
 
 final class DailyPerfumeSelectionServiceImpl {
@@ -36,8 +36,8 @@ final class DailyPerfumeSelectionServiceImpl {
 
 extension DailyPerfumeSelectionServiceImpl: DailyPerfumeSelectionService {
     func selectCandidate(
-        from candidates: [DailyPerfumeCandidateResponse]
-    ) -> DailyPerfumeCandidateResponse? {
+        from candidates: [DailyPerfumeCandidate]
+    ) -> DailyPerfumeCandidate? {
         guard let maximumNatalScore = candidates.map(\.natalScore).max() else {
             return nil
         }

@@ -22,16 +22,16 @@ enum FindPerfumeField: Hashable, Identifiable {
     var firstSearchText = ""
     var secondSearchText = ""
     var thirdSearchText = ""
-    var firstSelectedPerfume: SearchPerfumeItem?
-    var secondSelectedPerfume: SearchPerfumeItem?
-    var thirdSelectedPerfume: SearchPerfumeItem?
-    var searchResults: [SearchPerfumeItem] = []
+    var firstSelectedPerfume: Perfume?
+    var secondSelectedPerfume: Perfume?
+    var thirdSelectedPerfume: Perfume?
+    var searchResults: [Perfume] = []
     var isSearching = false
     var searchErrorMessage: String?
     var validationMessage: String?
     var isShowingValidationAlert = false
 
-    var selectedPerfumes: [SearchPerfumeItem] {
+    var selectedPerfumes: [Perfume] {
         [
             firstSelectedPerfume,
             secondSelectedPerfume,
@@ -53,7 +53,7 @@ enum FindPerfumeField: Hashable, Identifiable {
     
     @MainActor private func isFieldValid(
         searchText: String,
-        selectedPerfume: SearchPerfumeItem?
+        selectedPerfume: Perfume?
     ) -> Bool {
         let trimmedSearchText = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
         return trimmedSearchText.isEmpty || selectedPerfume != nil
@@ -71,11 +71,15 @@ enum FindPerfumeField: Hashable, Identifiable {
         }
     }
 
-    func selectedPerfume(for field: FindPerfumeField) -> SearchPerfumeItem? {
+    func selectedPerfume(for field: FindPerfumeField) -> Perfume? {
         switch field {
         case .first: firstSelectedPerfume
         case .second: secondSelectedPerfume
         case .third: thirdSelectedPerfume
         }
+    }
+
+    func selectionTitle(for field: FindPerfumeField) -> String {
+        selectedPerfume(for: field).map(PerfumeNameFormatter.nameWithBrand) ?? L10n.Discover.FindSimilar.perfumePlaceholder
     }
 }

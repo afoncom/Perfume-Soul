@@ -29,10 +29,13 @@ struct DailyPerfumeCandidatesRequest: Content {
 }
 
 struct DailyPerfumeCandidate: Content, Equatable {
-    let id: Int
-    let perfumeName: String
-    let brandName: String
+    let perfume: PerfumeCard
     let natalScore: Double
+
+    // Internal accessors derive identity from the card and are not encoded.
+    var id: Int { perfume.id }
+    var perfumeName: String { perfume.name }
+    var brandName: String { perfume.brand }
 }
 
 enum DailyPerfumeCandidateLoader {
@@ -125,9 +128,7 @@ enum DailyPerfumeCandidateLoader {
 
         return candidates.map {
             DailyPerfumeCandidate(
-                id: $0.id,
-                perfumeName: $0.perfumeName,
-                brandName: $0.brandName,
+                perfume: $0.perfume,
                 natalScore: $0.rawScore
             )
         }

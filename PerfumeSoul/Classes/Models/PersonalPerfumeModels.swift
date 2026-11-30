@@ -7,9 +7,10 @@
 //
 
 struct PersonalPerfumeItem {
-    let id: Int
-    let name: String
-    let subtitle: String
+    let perfume: Perfume
+    var id: Int { perfume.id }
+    var name: String { perfume.brand }
+    var subtitle: String { perfume.name }
     let matchPercentage: Int
 }
 

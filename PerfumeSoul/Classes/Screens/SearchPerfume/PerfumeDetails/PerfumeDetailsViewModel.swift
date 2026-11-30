@@ -23,14 +23,27 @@ enum PerfumeDetailsSection: CaseIterable {
 }
 
 @Observable final class PerfumeDetailsViewModel {
-    let perfume: SearchPerfumeItem
+    let perfume: Perfume
     var perfumeDetails: PerfumeDetails?
     var isLoading = false
     var hasLoadedOnce = false
     var errorMessage: String?
     var isSaved = false
 
-    init(perfume: SearchPerfumeItem) { self.perfume = perfume }
+    init(perfume: Perfume) { self.perfume = perfume }
+
+    var displayPerfume: Perfume {
+        guard let loaded = perfumeDetails?.perfume else {
+            return perfume
+        }
+        return Perfume(
+            id: loaded.id,
+            name: loaded.name,
+            brand: loaded.brand.isEmpty ? perfume.brand : loaded.brand,
+            brandID: loaded.brandID ?? perfume.brandID,
+            imageURL: loaded.imageURL ?? perfume.imageURL
+        )
+    }
 
     var concentration: String? {
         guard let value = perfumeDetails?.concentration else {

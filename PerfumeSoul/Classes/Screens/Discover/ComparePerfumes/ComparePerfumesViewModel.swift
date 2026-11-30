@@ -19,15 +19,15 @@ enum ComparePerfumeField: Hashable, Identifiable {
 @Observable final class ComparePerfumesViewModel {
     var leftSearchText = ""
     var rightSearchText = ""
-    var leftSelectedPerfume: SearchPerfumeItem?
-    var rightSelectedPerfume: SearchPerfumeItem?
-    var searchResults: [SearchPerfumeItem] = []
+    var leftSelectedPerfume: Perfume?
+    var rightSelectedPerfume: Perfume?
+    var searchResults: [Perfume] = []
     var isSearching = false
     var searchErrorMessage: String?
     var validationMessage: String?
     var isShowingValidationAlert = false
-    var leftPerfume: ComparePerfume?
-    var rightPerfume: ComparePerfume?
+    var leftPerfume: PerfumeDetails?
+    var rightPerfume: PerfumeDetails?
     var isLoading = false
     var hasLoadedOnce = false
     var errorMessage: String?
@@ -48,13 +48,17 @@ enum ComparePerfumeField: Hashable, Identifiable {
         field == .left ? "A" : "B"
     }
 
-    func selectedPerfume(for field: ComparePerfumeField) -> SearchPerfumeItem? {
+    func selectedPerfume(for field: ComparePerfumeField) -> Perfume? {
         field == .left ? leftSelectedPerfume : rightSelectedPerfume
     }
 
     func selectionAccessibilityLabel(for field: ComparePerfumeField) -> String {
-        [title(for: field), selectedPerfume(for: field)?.name]
+        [title(for: field), selectedPerfume(for: field).map(PerfumeNameFormatter.nameWithBrand)]
             .compactMap { $0 }.joined(separator: ", ")
+    }
+
+    func selectionTitle(for field: ComparePerfumeField) -> String {
+        selectedPerfume(for: field).map(PerfumeNameFormatter.nameWithBrand) ?? title(for: field)
     }
 
     func isSharedNote(_ note: String, in notes: [String]) -> Bool {

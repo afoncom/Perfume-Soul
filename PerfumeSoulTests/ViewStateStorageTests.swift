@@ -74,18 +74,18 @@ extension ViewStateStorageTests {
         DailyPerfumeState(
             profileCalculationCacheKey: "profileCalculation:v1|1990-01-01",
             dayKey: "2026-09-05",
-            currentPerfume: DailyPerfumeSummary(
+            currentPerfume: Perfume(
                 id: 42,
-                perfumeName: "Oud Wood",
-                brandName: "Tom Ford"
+                name: "Oud Wood",
+                brand: "Tom Ford"
             ),
             currentReaction: .pending,
             shownPerfumeIDs: [42],
             savedPerfumes: [
-                DailyPerfumeSummary(
+                Perfume(
                     id: 17,
-                    perfumeName: "Santal 33",
-                    brandName: "Le Labo"
+                    name: "Santal 33",
+                    brand: "Le Labo"
                 )
             ],
             dislikedPerfumeIDs: [8],

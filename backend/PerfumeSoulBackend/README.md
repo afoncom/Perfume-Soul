@@ -550,3 +550,56 @@ Catalog and detail image endpoints share one Fragella adapter and backend URL ca
 Details expose `topNoteKeys`, `middleNoteKeys` and `baseNoteKeys`; recommendations and personal perfumes expose `matchingNoteKeys`. These are stable identities, independent of `Accept-Language`. Recognized notes share the existing personal-perfume keys (including `orange_blossom` and `marine_notes`); uncatalogued notes use `note:<database ID>`. `PerfumeNoteKey` is the common identity/alias registry used by matching and scoring. English database names do not participate in scoring.
 
 The iOS `PerfumeNoteFormatter` resolves these keys exclusively through the existing `perfumeNote.*` localization catalog, shared by all three response mappings. Missing translations fall back for that single note, never for the entire list. The old note-name arrays and `notesLanguage` remain compatibility fields for older clients. Details return the entire legacy pyramid in English only when every note has a nonblank English name; otherwise they return the Russian pyramid with `notesLanguage: ru`. Stable key arrays remain available in either case. Details additionally return `topNoteItems`, `middleNoteItems` and `baseNoteItems`: each entry contains its stable `key`, per-note fallback `name` and actual `language`. For an English request, an available nonblank `name_en` is used for that entry; otherwise its Russian name is retained with `language: ru`, independently of neighboring notes. The updated client localizes each key first and then uses that entry's fallback, matching recommendations. Notes-section availability follows resolved entries, not the legacy language flag; generated descriptions use notes only when every resolved name matches the app language. Recommendation profiles retain the key and display name on each pyramid entry, preserving different note IDs even when Russian names are equal; scoring and duplicate signatures use those keys. `name_en` supplies display fallbacks only and never affects identity. Clients connecting to older servers without keys retain the old name-array fallback. The personal-perfume response already contains note keys; iOS now decodes and localizes them through the same formatter without adding a new notes section to that screen.
+
+## Shared perfume card contract
+
+Every search/catalog item, detail response, similar recommendation, personal recommendation,
+and daily/recommended candidate contains the same catalog identity:
+`perfume: {id: Int, name: String, brand: String, brandID: Int}`. `name` is the catalog perfume
+name without a client-generated brand prefix. `brandID` is the real `perfumes.brand_id` foreign
+key. No migration, synthetic brand identity, or separate recommendation identity is needed.
+
+Card identity exists only in `perfume`; flat identity duplicates and the iOS network
+fallback have been removed. Compatibility with older API clients is outside this change's
+requirements. Legacy local snapshots remain readable during local-data migration.
+Scores, matching keys and explanations remain siblings. Response wrappers are unchanged.
+Lists omit full note pyramids, accords and story; scoring still reads these internally.
+Details keep localized notes, stable note keys, per-note language and metadata.
+
+The examples below use the same illustrative catalog row (`id: 42`, `brand_id: 17`).
+
+`GET /perfumes?searchText=Velvet`:
+
+```json
+{"items":[{"perfume":{"id":42,"name":"Velvet","brand":"House","brandID":17}}],"hasMore":false}
+```
+
+`GET /catalog/perfumes?brandID=17`:
+
+```json
+{"items":[{"perfume":{"id":42,"name":"Velvet","brand":"House","brandID":17}}],"hasMore":false}
+```
+
+`GET /perfumes/recommendations?perfumeIDs=1` (optional nil scores are omitted):
+
+```json
+[{"perfume":{"id":42,"name":"Velvet","brand":"House","brandID":17},"matchingNotes":["Bergamot"],"matchingNoteKeys":["bergamot"],"matchPercentage":72}]
+```
+
+`POST /personal-perfumes`:
+
+```json
+[{"perfume":{"id":42,"name":"Velvet","brand":"House","brandID":17},"marketSegment":"daily","matchingNoteKeys":["bergamot"],"matchingAccordKeys":["fresh"],"matchPercentage":72}]
+```
+
+Both `POST /daily-perfume/candidates` and `POST /recommended-perfumes/candidates`:
+
+```json
+[{"perfume":{"id":42,"name":"Velvet","brand":"House","brandID":17},"natalScore":0.72}]
+```
+
+`GET /perfumes/42/notes` with `Accept-Language: en` (example with no optional metadata):
+
+```json
+{"perfume":{"id":42,"name":"Velvet","brand":"House","brandID":17},"accords":[],"notesLanguage":"en","topNotes":["Bergamot"],"middleNotes":[],"baseNotes":[],"topNoteKeys":["bergamot"],"middleNoteKeys":[],"baseNoteKeys":[],"topNoteItems":[{"key":"bergamot","name":"Bergamot","language":"en"}],"middleNoteItems":[],"baseNoteItems":[]}
+```

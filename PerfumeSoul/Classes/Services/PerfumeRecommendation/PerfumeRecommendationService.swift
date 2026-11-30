@@ -23,6 +23,8 @@ extension PerfumeRecommendationServiceImpl: PerfumeRecommendationService {
         let perfumeRecommendations: [PerfumeRecommendationResponse] = try await requestManager.sendRequest(
             request: PerfumeRecommendationRequest(perfumeIDs: perfumeIDs)
         )
-        return perfumeRecommendations.map { PerfumeRecommendation(response: $0) }
+        let results = perfumeRecommendations.map { PerfumeRecommendation(response: $0) }
+        PerfumeStore().save(results.map(\.perfume))
+        return results
     }
 }
