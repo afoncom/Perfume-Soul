@@ -12,7 +12,7 @@ protocol SimilarPerfumesService {
 
 final class SimilarPerfumesServiceImpl {
     private let requestManager: RequestManager
-    
+
     init(requestManager: RequestManager) {
         self.requestManager = requestManager
     }

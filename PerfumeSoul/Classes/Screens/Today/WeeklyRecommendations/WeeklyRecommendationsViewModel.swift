@@ -21,7 +21,7 @@ enum WeeklyRecommendationsViewState: Equatable {
     var state: WeeklyRecommendationsViewState = .loading
     var isLoading = false
     var shouldRefreshAfterLoading = false
-    
+
     var todayDate: Date {
         Date()
     }

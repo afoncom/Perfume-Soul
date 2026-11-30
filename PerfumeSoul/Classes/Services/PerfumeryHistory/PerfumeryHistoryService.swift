@@ -12,7 +12,7 @@ protocol PerfumeryHistoryService {
 
 final class PerfumeryHistoryServiceImpl {
     let requestManager: RequestManager
-    
+
     init(requestManager: RequestManager) {
         self.requestManager = requestManager
     }

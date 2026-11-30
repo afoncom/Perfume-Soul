@@ -25,13 +25,19 @@ struct WeeklyRecommendationsState: StorableViewState, Equatable {
     var resolvedExcludedPerfumeIDs: [Int]?
 
     init(
-        perfumes: [Perfume], reservePerfumes: [Perfume], topPerfumeIDs: [Int],
-        profileCalculationCacheKey: String? = nil, weekKey: String, resolvedExcludedPerfumeIDs: [Int]? = nil
+        perfumes: [Perfume],
+        reservePerfumes: [Perfume],
+        topPerfumeIDs: [Int],
+        profileCalculationCacheKey: String? = nil,
+        weekKey: String,
+        resolvedExcludedPerfumeIDs: [Int]? = nil,
+        perfumeIDs: [Int]? = nil,
+        reservePerfumeIDs: [Int]? = nil
     ) {
         self.perfumes = perfumes
         self.reservePerfumes = reservePerfumes
-        self.perfumeIDs = perfumes.map(\.id)
-        self.reservePerfumeIDs = reservePerfumes.map(\.id)
+        self.perfumeIDs = perfumeIDs ?? perfumes.map(\.id)
+        self.reservePerfumeIDs = reservePerfumeIDs ?? reservePerfumes.map(\.id)
         self.topPerfumeIDs = topPerfumeIDs
         self.profileCalculationCacheKey = profileCalculationCacheKey
         self.weekKey = weekKey
