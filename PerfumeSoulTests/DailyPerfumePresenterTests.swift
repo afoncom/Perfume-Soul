@@ -22,7 +22,7 @@ final class DailyPerfumePresenterTests: XCTestCase {
             dayKeyProvider: DailyPerfumeDayKeyProviderMock(),
             selectionService: DailyPerfumeSelectionServiceImpl(randomSource: DailyPerfumeRandomSourceMock(value: 0.5))
         )
-        await presenter.resolve()
+        await presenter.loadDailyPerfume()
 
         XCTAssertEqual(service.requests.first?.excludedPerfumeIDs, [71])
     }
@@ -39,7 +39,7 @@ final class DailyPerfumePresenterTests: XCTestCase {
             let presenter = makePresenter(
                 viewModel: viewModel, service: service, storage: storage, profileService: profileService
             )
-            let load = Task { await presenter.resolve() }
+            let load = Task { await presenter.loadDailyPerfume() }
             await fulfillment(of: [started], timeout: 2)
 
             profileService.profile = nil
@@ -54,7 +54,7 @@ final class DailyPerfumePresenterTests: XCTestCase {
 
             XCTAssertNil(storage.loadState())
             XCTAssertEqual(viewModel.state, .missingProfile)
-            XCTAssertFalse(viewModel.isResolving)
+            XCTAssertFalse(viewModel.isLoading)
         }
     }
 
@@ -78,13 +78,13 @@ final class DailyPerfumePresenterTests: XCTestCase {
             let viewModel = DailyPerfumeViewModel()
             let presenter = makePresenter(viewModel: viewModel, service: service, storage: storage)
 
-            await presenter.resolve()
+            await presenter.loadDailyPerfume()
 
             XCTAssertEqual(viewModel.state, .failed)
-            XCTAssertFalse(viewModel.isResolving)
+            XCTAssertFalse(viewModel.isLoading)
             XCTAssertNil(storage.loadState()?.currentPerfume)
 
-            await presenter.retry()
+            await presenter.retryTapped()
 
             XCTAssertEqual(viewModel.state, .content(makeSummary(id: 9), .pending))
             XCTAssertEqual(storage.loadState()?.currentPerfume?.id, 9)
@@ -103,15 +103,15 @@ final class DailyPerfumePresenterTests: XCTestCase {
         }
         let viewModel = DailyPerfumeViewModel()
         let presenter = makePresenter(viewModel: viewModel, service: service, storage: storage)
-        let load = Task { await presenter.resolve() }
+        let load = Task { await presenter.loadDailyPerfume() }
         await fulfillment(of: [firstStarted], timeout: 2)
-        await presenter.resolve()
+        await presenter.loadDailyPerfume()
 
         service.failRequests(with: URLError(.cancelled))
         await fulfillment(of: [replacementStarted], timeout: 2)
 
         XCTAssertEqual(viewModel.state, .loading)
-        XCTAssertTrue(viewModel.isResolving)
+        XCTAssertTrue(viewModel.isLoading)
         service.resumeRequests(with: [makeCandidate(id: 9, score: 0.8)])
         await load.value
 
@@ -139,13 +139,13 @@ final class DailyPerfumePresenterTests: XCTestCase {
         let presenter = makePresenter(
             viewModel: viewModel, service: service, storage: storage, dayKeyProvider: clock
         )
-        let firstLoad = Task { await presenter.resolve() }
+        let firstLoad = Task { await presenter.loadDailyPerfume() }
         await fulfillment(of: [firstStarted], timeout: 2)
 
         clock.dayKey = "2026-11-22"
         presenter.notificationOpened()
-        await presenter.resolve()
-        await presenter.resolve()
+        await presenter.loadDailyPerfume()
+        await presenter.loadDailyPerfume()
         if cancelsFirstLoad {
             firstLoad.cancel()
         }
@@ -179,7 +179,7 @@ final class DailyPerfumePresenterTests: XCTestCase {
                 collectionService: DailyPerfumeCollectionServiceMock(stateStorage: storage)
             )
 
-            await presenter.resolve()
+            await presenter.loadDailyPerfume()
 
             XCTAssertTrue(service.requests.isEmpty)
             XCTAssertEqual(viewModel.state, .content(makeSummary(id: 42), reaction))
@@ -202,7 +202,7 @@ final class DailyPerfumePresenterTests: XCTestCase {
             collectionService: collectionService
         )
 
-        await presenter.resolve()
+        await presenter.loadDailyPerfume()
 
         XCTAssertEqual(service.requests.count, 0)
         XCTAssertEqual(viewModel.state, .content(makeSummary(id: 42), .pending))
@@ -226,7 +226,7 @@ final class DailyPerfumePresenterTests: XCTestCase {
             storage: storage
         )
 
-        await presenter.resolve()
+        await presenter.loadDailyPerfume()
 
         XCTAssertEqual(viewModel.state, .content(makeSummary(id: 7), .pending))
         XCTAssertEqual(storage.loadState()?.shownPerfumeIDs, [7])
@@ -247,7 +247,7 @@ final class DailyPerfumePresenterTests: XCTestCase {
             collectionService: collectionService
         )
 
-        await presenter.resolve()
+        await presenter.loadDailyPerfume()
         presenter.saveCurrentPerfume()
         presenter.saveCurrentPerfume()
 
@@ -269,7 +269,7 @@ final class DailyPerfumePresenterTests: XCTestCase {
             collectionService: collectionService
         )
 
-        await presenter.resolve()
+        await presenter.loadDailyPerfume()
         presenter.dismissCurrentPerfume()
 
         XCTAssertEqual(viewModel.state, .content(makeSummary(id: 42), .dismissed))
@@ -297,7 +297,7 @@ final class DailyPerfumePresenterTests: XCTestCase {
             storage: storage
         )
 
-        await presenter.resolve()
+        await presenter.loadDailyPerfume()
 
         XCTAssertEqual(service.requests.first?.excludedPerfumeIDs, [5, 8, 9, 11, 17, 42])
     }
@@ -334,12 +334,12 @@ final class DailyPerfumePresenterTests: XCTestCase {
         )
 
         let firstResolveTask = Task {
-            await presenter.resolve()
+            await presenter.loadDailyPerfume()
         }
         await fulfillment(of: [firstRequestExpectation], timeout: 1)
 
         let secondResolveTask = Task {
-            await presenter.resolve()
+            await presenter.loadDailyPerfume()
         }
         await fulfillment(of: [unexpectedSecondRequestExpectation], timeout: 0.1)
 
@@ -370,7 +370,7 @@ final class DailyPerfumePresenterTests: XCTestCase {
             storage: storage
         )
 
-        await presenter.resolve()
+        await presenter.loadDailyPerfume()
 
         XCTAssertEqual(service.requests.count, 2)
         XCTAssertEqual(service.requests[0].excludedPerfumeIDs, [8, 17, 42])
@@ -395,7 +395,7 @@ final class DailyPerfumePresenterTests: XCTestCase {
             storage: storage
         )
 
-        await presenter.resolve()
+        await presenter.loadDailyPerfume()
 
         XCTAssertEqual(service.requests.count, 2)
         XCTAssertEqual(viewModel.state, .exhausted)
@@ -418,7 +418,7 @@ final class DailyPerfumePresenterTests: XCTestCase {
             storage: storage
         )
 
-        await presenter.resolve()
+        await presenter.loadDailyPerfume()
 
         XCTAssertEqual(service.requests.count, 2)
         XCTAssertEqual(viewModel.state, .failed)
@@ -525,8 +525,8 @@ extension DailyPerfumePresenterTests {
         )
     }
 
-    private func makeCandidate(id: Int, score: Double) -> DailyPerfumeCandidate {
-        DailyPerfumeCandidate(perfume: Perfume(id: id, name: "Perfume \(id)", brand: "Brand \(id)"), natalScore: score)
+    private func makeCandidate(id: Int, score: Double) -> PerfumeCandidate {
+        PerfumeCandidate(perfume: Perfume(id: id, name: "Perfume \(id)", brand: "Brand \(id)"), natalScore: score)
     }
 }
 
@@ -546,7 +546,7 @@ private final class DailyPerfumeProfileServiceMock: ProfileService {
 
     func replaceProfile(_ profile: Profile) async { }
 
-    func fetchProfile() async -> Profile? {
+    func loadProfile() async -> Profile? {
         profile
     }
 
@@ -567,13 +567,13 @@ private final class DailyPerfumeServiceMock: DailyPerfumeService {
 
     var requests: [Request] = []
     var onRequest: ((Int) -> Void)?
-    let candidates: [DailyPerfumeCandidate]
-    private var responses: [Result<[DailyPerfumeCandidate], Error>]
+    let candidates: [PerfumeCandidate]
+    private var responses: [Result<[PerfumeCandidate], Error>]
     private let suspendsRequests: Bool
-    private var continuations: [CheckedContinuation<[DailyPerfumeCandidate], Error>] = []
+    private var continuations: [CheckedContinuation<[PerfumeCandidate], Error>] = []
 
     init(
-        candidates: [DailyPerfumeCandidate],
+        candidates: [PerfumeCandidate],
         suspendsRequests: Bool = false
     ) {
         self.candidates = candidates
@@ -581,18 +581,18 @@ private final class DailyPerfumeServiceMock: DailyPerfumeService {
         self.suspendsRequests = suspendsRequests
     }
 
-    init(responses: [Result<[DailyPerfumeCandidate], Error>]) {
+    init(responses: [Result<[PerfumeCandidate], Error>]) {
         candidates = []
         self.responses = responses
         suspendsRequests = false
     }
 
-    func requestCandidates(
+    func fetchCandidates(
         calculation: ProfileCalculation,
         excludedPerfumeIDs: [Int],
         lastShownBrand: String?,
         limit: Int
-    ) async throws -> [DailyPerfumeCandidate] {
+    ) async throws -> [PerfumeCandidate] {
         requests.append(
             Request(
                 calculation: calculation,
@@ -620,7 +620,7 @@ private final class DailyPerfumeServiceMock: DailyPerfumeService {
         }
     }
 
-    func resumeRequests(with result: [DailyPerfumeCandidate]? = nil) {
+    func resumeRequests(with result: [PerfumeCandidate]? = nil) {
         let pending = continuations
         continuations = []
         pending.forEach { continuation in

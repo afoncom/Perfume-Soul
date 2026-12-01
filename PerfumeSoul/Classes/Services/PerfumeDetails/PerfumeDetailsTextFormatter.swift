@@ -84,14 +84,14 @@ enum PerfumeDetailsTextFormatter {
 
     static func localizedProfilePhrase(
         _ value: String?,
-        accordLookup: (String) -> String? = localizedAccordKey
+        accordLookup: (String) -> String? = localizedKnownAccord
     ) -> String? {
         guard let value = nonBlank(value) else {
             return nil
         }
 
         let normalizedValue = normalized(value)
-        if let localizedPhrase = localizedProfilePhraseKey(normalizedValue) {
+        if let localizedPhrase = localizedKnownProfilePhrase(normalizedValue) {
             return localizedPhrase
         }
 
@@ -108,10 +108,10 @@ enum PerfumeDetailsTextFormatter {
     }
 
     static func localizedAccord(_ value: String) -> String {
-        localizedAccordKey(normalized(value)) ?? value
+        localizedKnownAccord(normalized(value)) ?? value
     }
 
-    static func localizedAccordKey(_ accord: String) -> String? {
+    static func localizedKnownAccord(_ accord: String) -> String? {
         switch accord {
         case "amber": return L10n.PersonalPerfume.Accord.amber
         case "aromatic": return L10n.PersonalPerfume.Accord.aromatic
@@ -135,7 +135,7 @@ enum PerfumeDetailsTextFormatter {
         }
     }
 
-    static func localizedProfilePhraseKey(_ phrase: String) -> String? {
+    static func localizedKnownProfilePhrase(_ phrase: String) -> String? {
         switch phrase {
         case "all season": return L10n.PerfumeDetails.ProfilePhrase.allSeason
         case "autumn winter": return L10n.PerfumeDetails.ProfilePhrase.autumnWinter

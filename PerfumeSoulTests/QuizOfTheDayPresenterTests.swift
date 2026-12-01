@@ -400,7 +400,7 @@ private final class QuizOfTheDayRouterMock: QuizOfTheDayRouter {
 private final class VersionedQuizServiceMock: QuizOfTheDayService {
     var requestedVersions: [QuizOfTheDayQuestion.SetVersion] = []
     var requestedDayKeys: [String?] = []
-    func requestQuizOfTheDayQuestions(
+    func fetchDailyQuizQuestions(
         version: QuizOfTheDayQuestion.SetVersion,
         dayKey: String?
     ) async throws -> [QuizOfTheDayQuestion] {
@@ -422,7 +422,7 @@ private final class VersionedQuizServiceMock: QuizOfTheDayService {
 }
 
 private final class QuizOfTheDayServiceMock: QuizOfTheDayService {
-    func requestQuizOfTheDayQuestions(
+    func fetchDailyQuizQuestions(
         version: QuizOfTheDayQuestion.SetVersion,
         dayKey: String?
     ) async throws -> [QuizOfTheDayQuestion] {

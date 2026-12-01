@@ -8,8 +8,8 @@
 import Foundation
 
 protocol CatalogService {
-    func brands() async throws -> [CatalogBrand]
-    func perfumes(search: String, brandID: Int?, offset: Int) async throws -> CatalogPage
+    func fetchBrands() async throws -> [CatalogBrand]
+    func fetchPerfumes(search: String, brandID: Int?, offset: Int) async throws -> PerfumePage
 }
 
 final class CatalogServiceImpl: CatalogService {
@@ -19,15 +19,15 @@ final class CatalogServiceImpl: CatalogService {
         self.requestManager = requestManager
     }
 
-    func brands() async throws -> [CatalogBrand] {
+    func fetchBrands() async throws -> [CatalogBrand] {
         try await requestManager.sendRequest(request: CatalogBrandsRequest())
     }
 
-    func perfumes(search: String, brandID: Int?, offset: Int) async throws -> CatalogPage {
-        let response: CatalogPageResponse = try await requestManager.sendRequest(
+    func fetchPerfumes(search: String, brandID: Int?, offset: Int) async throws -> PerfumePage {
+        let response: PerfumePageResponse = try await requestManager.sendRequest(
             request: CatalogPerfumesRequest(search: search, brandID: brandID, offset: offset)
         )
-        return CatalogPage(items: PerfumeStore().map(response.items), hasMore: response.hasMore)
+        return PerfumePage(items: PerfumeStore().mapAndStore(response.items), hasMore: response.hasMore)
     }
 }
 

@@ -7,12 +7,12 @@
 //
 
 protocol DailyPerfumeService {
-    func requestCandidates(
+    func fetchCandidates(
         calculation: ProfileCalculation,
         excludedPerfumeIDs: [Int],
         lastShownBrand: String?,
         limit: Int
-    ) async throws -> [DailyPerfumeCandidate]
+    ) async throws -> [PerfumeCandidate]
 }
 
 final class DailyPerfumeServiceImpl {
@@ -24,21 +24,21 @@ final class DailyPerfumeServiceImpl {
 }
 
 extension DailyPerfumeServiceImpl: DailyPerfumeService {
-    func requestCandidates(
+    func fetchCandidates(
         calculation: ProfileCalculation,
         excludedPerfumeIDs: [Int],
         lastShownBrand: String?,
         limit: Int
-    ) async throws -> [DailyPerfumeCandidate] {
-        let responses: [DailyPerfumeCandidateResponse] = try await requestManager.sendRequest(
+    ) async throws -> [PerfumeCandidate] {
+        let responses: [PerfumeCandidateResponse] = try await requestManager.sendRequest(
             request: DailyPerfumeRequest(
-                profile: DailyPerfumeProfile(calculation: calculation),
+                profile: PerfumeMatchingProfile(calculation: calculation),
                 excludedPerfumeIDs: excludedPerfumeIDs,
                 lastShownBrand: lastShownBrand,
                 limit: limit
             )
         )
-        let results = responses.map(DailyPerfumeCandidate.init(response:))
+        let results = responses.map(PerfumeCandidate.init(response:))
         PerfumeStore().save(results.map(\.perfume))
         return results
     }

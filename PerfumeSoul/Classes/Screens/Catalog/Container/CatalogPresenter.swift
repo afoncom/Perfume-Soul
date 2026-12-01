@@ -1,0 +1,235 @@
+//
+//  CatalogPresenter.swift
+//  PerfumeSoul
+//
+//  Created by afon.com on 21.05.2026.
+//  Copyright © 2026 afon.com. All rights reserved.
+//
+
+import Foundation
+
+@MainActor
+protocol CatalogPresenter {
+    func onAppear() async
+    func searchTextChanged(_ searchText: String)
+    func searchSubmitted() async
+    func selectTab(_ tab: CatalogTab) async
+    func savedScopeChanged() async
+    func selectBrand(_ brand: CatalogBrand?) async
+    func retry() async
+    func perfumeItemAppeared(id: Int) async
+    func perfumeTapped(_ perfume: Perfume)
+    func toggleSaved(_ perfume: Perfume)
+    func toggleBrand(_ brand: CatalogBrand)
+}
+
+@MainActor
+final class CatalogPresenterImpl {
+    private let viewModel: CatalogViewModel
+    private let router: CatalogRouter
+    private let catalogService: CatalogService
+    private let perfumeSearchService: PerfumeSearchService
+    private let collectionService: PerfumeCollectionService
+    private let favoriteBrandsStorage: FavoriteBrandsStorage
+    private var searchTask: Task<Void, Never>?
+    private var activeRequestID = UUID()
+    private var handledQuery = ""
+    
+    init(
+        viewModel: CatalogViewModel,
+        router: CatalogRouter,
+        catalogService: CatalogService,
+        perfumeSearchService: PerfumeSearchService,
+        collectionService: PerfumeCollectionService,
+        favoriteBrandsStorage: FavoriteBrandsStorage
+    ) {
+        self.viewModel = viewModel
+        self.router = router
+        self.catalogService = catalogService
+        self.perfumeSearchService = perfumeSearchService
+        self.collectionService = collectionService
+        self.favoriteBrandsStorage = favoriteBrandsStorage
+    }
+}
+
+extension CatalogPresenterImpl: CatalogPresenter {
+    func onAppear() async {
+        refreshSaved()
+        viewModel.favoriteBrandIDs = favoriteBrandsStorage.load()
+        if viewModel.isShowingBrands {
+            await loadBrands()
+        } else if viewModel.tab == .perfumes, !viewModel.hasLoadedOnce {
+            await loadPerfumes(reset: true)
+        }
+    }
+
+    func searchTextChanged(_ searchText: String) {
+        let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard query != handledQuery else {
+            return
+        }
+        handledQuery = query
+        invalidateSearch()
+        guard viewModel.tab == .perfumes else {
+            return
+        }
+        viewModel.perfumes = []
+        viewModel.isLoading = true
+        searchTask = Task { [weak self] in
+            do {
+                try await Task.sleep(for: .milliseconds(300))
+                try Task.checkCancellation()
+                await self?.loadPerfumes(reset: true)
+            } catch { }
+        }
+    }
+
+    func searchSubmitted() async {
+        invalidateSearch()
+        guard viewModel.tab == .perfumes else {
+            return
+        }
+        await loadPerfumes(reset: true, logsUnfoundSearch: true)
+    }
+
+    func selectTab(_ tab: CatalogTab) async {
+        invalidateSearch()
+        viewModel.tab = tab
+        viewModel.selectedBrand = nil
+        refreshSaved()
+        if viewModel.isShowingBrands {
+            await loadBrands()
+        } else if tab == .perfumes {
+            await loadPerfumes(reset: true)
+        }
+    }
+
+    func savedScopeChanged() async {
+        if viewModel.isShowingBrands { await loadBrands() }
+    }
+
+    func selectBrand(_ brand: CatalogBrand?) async {
+        invalidateSearch()
+        viewModel.selectedBrand = brand
+        viewModel.tab = .perfumes
+        handledQuery = ""
+        viewModel.searchText = ""
+        await loadPerfumes(reset: true)
+    }
+
+    func retry() async {
+        guard !viewModel.isLoading, !viewModel.isLoadingMore else {
+            return
+        }
+        if viewModel.isShowingBrands {
+            await loadBrands()
+        } else {
+            await loadPerfumes(reset: viewModel.perfumes.isEmpty)
+        }
+    }
+
+    func perfumeItemAppeared(id: Int) async {
+        guard viewModel.tab == .perfumes,
+            id == viewModel.perfumes.last?.id,
+            viewModel.canLoadMore,
+            !viewModel.isLoading,
+            !viewModel.isLoadingMore,
+            viewModel.errorMessage == nil else {
+            return
+        }
+        await loadPerfumes(reset: false)
+    }
+
+    func perfumeTapped(_ perfume: Perfume) {
+        router.showPerfumeDetailsScreen(perfume: perfume)
+    }
+
+    func toggleSaved(_ perfume: Perfume) {
+        if viewModel.savedIDs.contains(perfume.id) {
+            collectionService.removeSavedPerfume(id: perfume.id)
+        } else {
+            collectionService.save(perfume)
+        }
+        refreshSaved()
+    }
+
+    func toggleBrand(_ brand: CatalogBrand) {
+        if viewModel.favoriteBrandIDs.contains(brand.id) {
+            viewModel.favoriteBrandIDs.remove(brand.id)
+        } else {
+            viewModel.favoriteBrandIDs.insert(brand.id)
+        }
+        favoriteBrandsStorage.save(viewModel.favoriteBrandIDs)
+    }
+
+    private func refreshSaved() {
+        let collection = collectionService.loadState()
+        viewModel.savedPerfumes = collection.savedPerfumes
+        viewModel.savedIDs = Set(collection.entries.map(\.perfumeID))
+    }
+
+    private func invalidateSearch() {
+        searchTask?.cancel()
+        activeRequestID = UUID()
+        viewModel.isLoading = false
+        viewModel.isLoadingMore = false
+        viewModel.canLoadMore = false
+        viewModel.errorMessage = nil
+    }
+
+    private func loadBrands() async {
+        guard !viewModel.isLoadingBrands, !viewModel.hasLoadedBrands else {
+            return
+        }
+        viewModel.isLoadingBrands = true
+        viewModel.brandsErrorMessage = nil
+        defer { viewModel.isLoadingBrands = false }
+        do {
+            viewModel.brands = try await catalogService.fetchBrands()
+            viewModel.hasLoadedBrands = true
+        } catch {
+            viewModel.brandsErrorMessage = L10n.Common.Error.message
+        }
+    }
+
+    private func loadPerfumes(reset: Bool, logsUnfoundSearch: Bool = false) async {
+        let requestID = reset ? UUID() : activeRequestID
+        activeRequestID = requestID
+        let query = viewModel.query
+        let brandID = viewModel.selectedBrand?.id
+        let offset = reset ? 0 : viewModel.perfumes.count
+        viewModel.errorMessage = nil
+        if reset {
+            viewModel.isLoading = true
+            viewModel.isLoadingMore = false
+            viewModel.perfumes = []
+        } else {
+            viewModel.isLoadingMore = true
+        }
+        do {
+            let page = try await catalogService.fetchPerfumes(search: query, brandID: brandID, offset: offset)
+            guard requestID == activeRequestID, !Task.isCancelled else {
+                return
+            }
+            if reset {
+                viewModel.perfumes = page.items
+            } else {
+                viewModel.perfumes.append(contentsOf: page.items)
+            }
+            viewModel.canLoadMore = page.hasMore
+            viewModel.hasLoadedOnce = true
+            viewModel.isLoading = false
+            viewModel.isLoadingMore = false
+            if logsUnfoundSearch, reset, page.items.isEmpty, brandID == nil {
+                await perfumeSearchService.recordUnfoundSearch(query: query, context: .library)
+            }
+        } catch {
+            guard requestID == activeRequestID else {
+                return
+            }
+            viewModel.errorMessage = L10n.Common.Error.message
+            viewModel.isLoading = false
+            viewModel.isLoadingMore = false
+        }
+    }
+}

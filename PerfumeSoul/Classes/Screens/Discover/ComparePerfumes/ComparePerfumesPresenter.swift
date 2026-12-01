@@ -21,7 +21,7 @@ final class ComparePerfumesPresenterImpl {
     private let viewModel: ComparePerfumesViewModel
     private let router: ComparePerfumesRouter
     private let perfumeDetailsService: PerfumeDetailsService
-    private let searchPerfumeService: SearchPerfumeService
+    private let perfumeSearchService: PerfumeSearchService
     private let comparePerfumeSelectionService: ComparePerfumeSelectionService
     private let pageSize = 10
     private var searchTask: Task<Void, Never>?
@@ -32,13 +32,13 @@ final class ComparePerfumesPresenterImpl {
         viewModel: ComparePerfumesViewModel,
         router: ComparePerfumesRouter,
         perfumeDetailsService: PerfumeDetailsService,
-        searchPerfumeService: SearchPerfumeService,
+        perfumeSearchService: PerfumeSearchService,
         comparePerfumeSelectionService: ComparePerfumeSelectionService
     ) {
         self.viewModel = viewModel
         self.router = router
         self.perfumeDetailsService = perfumeDetailsService
-        self.searchPerfumeService = searchPerfumeService
+        self.perfumeSearchService = perfumeSearchService
         self.comparePerfumeSelectionService = comparePerfumeSelectionService
     }
 }
@@ -144,7 +144,7 @@ extension ComparePerfumesPresenterImpl {
         viewModel.searchErrorMessage = nil
 
         do {
-            let result = try await searchPerfumeService.requestPerfumes(
+            let result = try await perfumeSearchService.searchPerfumes(
                 searchText: trimmedSearchText,
                 offset: 0,
                 limit: pageSize
@@ -167,7 +167,7 @@ extension ComparePerfumesPresenterImpl {
                 guard requestID == activeSearchRequestID else {
                     return
                 }
-                await searchPerfumeService.recordUnfoundSearch(
+                await perfumeSearchService.recordUnfoundSearch(
                     query: trimmedSearchText,
                     context: .compare
                 )
@@ -191,8 +191,8 @@ extension ComparePerfumesPresenterImpl {
         viewModel.errorMessage = nil
 
         do {
-            async let leftPerfume = perfumeDetailsService.requestPerfumeDetails(perfumeID: selection.leftPerfumeID)
-            async let rightPerfume = perfumeDetailsService.requestPerfumeDetails(perfumeID: selection.rightPerfumeID)
+            async let leftPerfume = perfumeDetailsService.fetchPerfumeDetails(perfumeID: selection.leftPerfumeID)
+            async let rightPerfume = perfumeDetailsService.fetchPerfumeDetails(perfumeID: selection.rightPerfumeID)
 
             let result = try await (leftPerfume, rightPerfume)
 

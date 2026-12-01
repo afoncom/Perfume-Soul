@@ -9,7 +9,7 @@
 import Foundation
 
 struct DailyPerfumeRequest: Request {
-    let profile: DailyPerfumeProfile
+    let profile: PerfumeMatchingProfile
     let excludedPerfumeIDs: [Int]
     let lastShownBrand: String?
     let limit: Int
@@ -18,63 +18,12 @@ struct DailyPerfumeRequest: Request {
 
     var httpBody: Data? {
         try? JSONEncoder().encode(
-            DailyPerfumeRequestBody(
-                sun: profile.sun,
-                moon: profile.moon,
-                ascendant: profile.ascendant,
-                elementBalance: profile.elementBalance,
+            PerfumeCandidatesRequestBody(
+                profile: profile,
                 excludedPerfumeIDs: excludedPerfumeIDs,
                 lastShownBrand: lastShownBrand,
                 limit: limit
             )
-        )
-    }
-}
-
-struct DailyPerfumeProfile: Encodable, Equatable {
-    let sun: String
-    let moon: String
-    let ascendant: String
-    let elementBalance: DailyPerfumeElementBalance
-}
-
-extension DailyPerfumeProfile {
-    init(calculation: ProfileCalculation) {
-        self.init(
-            sun: calculation.natalChart.sun.sign.rawValue,
-            moon: calculation.natalChart.moon.sign.rawValue,
-            ascendant: calculation.natalChart.ascendant.sign.rawValue,
-            elementBalance: DailyPerfumeElementBalance(
-                elementBalance: calculation.elementBalance
-            )
-        )
-    }
-}
-
-struct DailyPerfumeElementBalance: Encodable, Equatable {
-    let fire: Int
-    let earth: Int
-    let air: Int
-    let water: Int
-}
-
-private struct DailyPerfumeRequestBody: Encodable {
-    let sun: String
-    let moon: String
-    let ascendant: String
-    let elementBalance: DailyPerfumeElementBalance
-    let excludedPerfumeIDs: [Int]
-    let lastShownBrand: String?
-    let limit: Int
-}
-
-extension DailyPerfumeElementBalance {
-    init(elementBalance: ElementBalance) {
-        self.init(
-            fire: elementBalance.fire,
-            earth: elementBalance.earth,
-            air: elementBalance.air,
-            water: elementBalance.water
         )
     }
 }

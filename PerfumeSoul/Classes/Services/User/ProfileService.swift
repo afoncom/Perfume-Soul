@@ -11,7 +11,7 @@ import CoreData
 protocol ProfileService {
     func saveProfile(_ profile: Profile)
     func replaceProfile(_ profile: Profile) async
-    func fetchProfile() async -> Profile?
+    func loadProfile() async -> Profile?
     func deleteProfile(_ profile: Profile) async
 }
 
@@ -38,7 +38,7 @@ extension ProfileServiceImpl: ProfileService {
         await profileStorage.replaceAll(with: profile)
     }
     
-    func fetchProfile() async -> Profile? {
+    func loadProfile() async -> Profile? {
         (await profileStorage.fechAll()).first
     }
     

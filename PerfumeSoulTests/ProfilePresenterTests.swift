@@ -122,7 +122,7 @@ final class ProfilePresenterTests: XCTestCase {
         try await enabling.value
         await deleting.value
 
-        let remainingProfile = await profileService.fetchProfile()
+        let remainingProfile = await profileService.loadProfile()
         XCTAssertNil(remainingProfile)
         XCTAssertFalse(defaults.bool(forKey: DailyNotificationKind.dailyPerfume.preferenceKey))
         XCTAssertEqual(scheduler.pendingIdentifiers, [DailyNotificationKind.history.identifier])
@@ -211,8 +211,8 @@ final class ProfilePresenterTests: XCTestCase {
             dailyQuizStateStorage: makeStorage(),
             dailyPerfumeStateStorage: dailyPerfumeStateStorage ?? makeStorage(),
             collectionService: PerfumeCollectionServiceMock(),
-            personalPerfumeTopStorage: PersonalPerfumeTopStorageMock(),
-            recommendedPerfumeStateStorage: makeStorage(),
+            personalRecommendationIDsStorage: PersonalRecommendationIDsStorageMock(),
+            weeklyRecommendationsStateStorage: makeStorage(),
             appReviewRequester: appReviewRequester,
             profileAvatarBuilder: ProfileAvatarBuilderMock(),
             notificationService: notificationService
@@ -298,7 +298,7 @@ private final class ProfileRouterMock: ProfileRouter {
     func showPersonalPerfumes(profileCalculation: ProfileCalculation?) { }
     func showProfileDescription() { }
     func showProfileSetupScreen(profile: Profile) { }
-    func showCalculationScreen() { }
+    func showProfileSetupScreen() { }
 }
 
 private final class ProfileNotificationDefaults: UserDefaults {
@@ -320,7 +320,7 @@ private final class ProfileServiceMock: ProfileService {
     init(profile: Profile? = nil) { self.profile = profile }
     func saveProfile(_ profile: Profile) { }
     func replaceProfile(_ profile: Profile) async { }
-    func fetchProfile() async -> Profile? { profile }
+    func loadProfile() async -> Profile? { profile }
     func deleteProfile(_ profile: Profile) async { self.profile = nil }
 }
 
@@ -345,7 +345,7 @@ private final class PerfumeCollectionServiceMock: PerfumeCollectionService {
     func clearState() { }
 }
 
-private final class PersonalPerfumeTopStorageMock: PersonalPerfumeTopStorage {
+private final class PersonalRecommendationIDsStorageMock: PersonalRecommendationIDsStorage {
     func loadPerfumeIDs() -> [Int] { [] }
     func savePerfumeIDs(_ perfumeIDs: [Int]) { }
     func clear() { }

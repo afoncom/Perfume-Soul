@@ -18,7 +18,7 @@ struct NavigationControllerContainer: UIViewControllerRepresentable {
         navigationController
     }
     
-    func updateUIViewController(_ navigationConroller: UINavigationController, context: Context) {
+    func updateUIViewController(_ navigationController: UINavigationController, context: Context) {
         
     }
 }

@@ -80,7 +80,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
                 self?.showMainScreen(container: container)
             },
             onProfileMissing: { [weak self] in
-                self?.showCalculationScreen(container: container)
+                self?.showProfileSetupScreen(container: container)
             }
         )
         setRootViewController(welcomeLoadingScreen)
@@ -112,16 +112,16 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             imageLoader: imageLoader,
             notificationService: notificationService
         ) { [weak self] initialProfile in
-            self?.showCalculationScreen(container: container, initialProfile: initialProfile)
+            self?.showProfileSetupScreen(container: container, initialProfile: initialProfile)
         }
-        let searchPerfumeScreen = SearchPerfumeModule.build(requestManager: requestManager, imageLoader: imageLoader)
+        let catalogScreen = CatalogModule.build(requestManager: requestManager, imageLoader: imageLoader)
         
         let mainTabView = MainTabView(
             todayScreen: todayScreen,
             discoverScreen: discoverScreen,
             profileScreen: profileScreen,
             settingsScreen: settingsScreen,
-            searchPerfumeScreen: searchPerfumeScreen
+            catalogScreen: catalogScreen
         )
         let viewController = UIHostingController(rootView: mainTabView)
         mainTabController = viewController
@@ -131,14 +131,14 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         }
     }
 
-    private func showCalculationScreen(
+    private func showProfileSetupScreen(
         container: NSPersistentContainer,
         initialProfile: Profile? = nil
     ) {
         mainTabController = nil
         todayPresenter = nil
         dailyPerfumePresenter = nil
-        let calculationScreen = CalculationModule.build(
+        let calculationScreen = ProfileSetupModule.build(
             container: container,
             requestManager: requestManager,
             imageLoader: imageLoader,

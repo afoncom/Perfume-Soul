@@ -36,7 +36,7 @@ final class PerfumePersistenceRegressionTests: XCTestCase {
         let json = #"{"perfumeIDs":[42,43],"reservePerfumeIDs":[44],"topPerfumeIDs":[],"weekKey":"2026-W48"}"#
         let data = Data(json.utf8)
         defaults.set(data, forKey: "weekly")
-        let storage = ViewStateStorage<RecommendedPerfumeState>(userDefaults: defaults, storableKey: "weekly")
+        let storage = ViewStateStorage<WeeklyRecommendationsState>(userDefaults: defaults, storableKey: "weekly")
         var state = try XCTUnwrap(storage.loadState())
         XCTAssertTrue(state.perfumes.isEmpty)
         XCTAssertEqual(defaults.data(forKey: "weekly"), data, "Reading current format must not rewrite it")
@@ -45,7 +45,7 @@ final class PerfumePersistenceRegressionTests: XCTestCase {
         let cards = (42...44).map { Perfume(id: $0, name: "Perfume \($0)", brand: "House") }
         PerfumeStore(userDefaults: defaults).save(cards)
 
-        let reopened = ViewStateStorage<RecommendedPerfumeState>(userDefaults: defaults, storableKey: "weekly")
+        let reopened = ViewStateStorage<WeeklyRecommendationsState>(userDefaults: defaults, storableKey: "weekly")
         XCTAssertEqual(reopened.loadState()?.perfumes.map(\.id), [42, 43])
         XCTAssertEqual(reopened.loadState()?.reservePerfumes.map(\.id), [44])
         XCTAssertEqual(reopened.loadState()?.topPerfumeIDs, [9])
@@ -73,7 +73,7 @@ final class PerfumePersistenceRegressionTests: XCTestCase {
         defaults.set(Data(#"{"perfumeIDs":[42,43],"reservePerfumeIDs":[44],"topPerfumeIDs":[],"weekKey":"2026-W48"}"#.utf8), forKey: "weekly")
         let store = PerfumeStore(userDefaults: defaults)
         store.save([Perfume(id: 42, name: "Available")])
-        let storage = ViewStateStorage<RecommendedPerfumeState>(userDefaults: defaults, storableKey: "weekly")
+        let storage = ViewStateStorage<WeeklyRecommendationsState>(userDefaults: defaults, storableKey: "weekly")
         var state = try XCTUnwrap(storage.loadState())
         state.perfumes.removeAll { $0.id == 42 }
         storage.saveState(state)
