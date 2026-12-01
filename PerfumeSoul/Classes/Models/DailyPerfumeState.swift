@@ -33,9 +33,14 @@ struct DailyPerfumeState: StorableViewState, Equatable {
     var lastShownBrand: String?
 
     init(
-        profileCalculationCacheKey: String?, dayKey: String, currentPerfume: Perfume?,
-        currentReaction: DailyPerfumeReaction?, shownPerfumeIDs: [Int], savedPerfumes: [Perfume],
-        dislikedPerfumeIDs: [Int], lastShownBrand: String?
+        profileCalculationCacheKey: String?,
+        dayKey: String,
+        currentPerfume: Perfume?,
+        currentReaction: DailyPerfumeReaction?,
+        shownPerfumeIDs: [Int],
+        savedPerfumes: [Perfume],
+        dislikedPerfumeIDs: [Int],
+        lastShownBrand: String?
     ) {
         self.profileCalculationCacheKey = profileCalculationCacheKey
         self.dayKey = dayKey

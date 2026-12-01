@@ -59,8 +59,8 @@ extension PerfumeDetailsPresenterImpl: PerfumeDetailsPresenter {
 
 extension PerfumeDetailsPresenterImpl {
     private func updateSavedPerfumeState() {
-        viewModel.isSaved = collectionService.loadState().savedPerfumes.contains {
-            $0.id == viewModel.perfume.id
+        viewModel.isSaved = collectionService.loadState().entries.contains {
+            $0.perfumeID == viewModel.perfume.id
         }
     }
 

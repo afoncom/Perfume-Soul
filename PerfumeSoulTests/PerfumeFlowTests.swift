@@ -4,6 +4,50 @@ import XCTest
 
 final class PerfumeFlowTests: XCTestCase {
     @MainActor
+    func testSavedEntriesDriveCatalogAndDetailsWithMissingCache() async throws {
+        let suite = "tests.perfume.partial-cache.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let storage = PerfumeCollectionStorageImpl(userDefaults: defaults)
+        let state = PerfumeCollectionState(
+            savedPerfumes: [], dislikedPerfumeIDs: [], entries: [PerfumeCollectionEntry(perfumeID: 42)]
+        )
+        storage.saveState(state)
+        let collection = PerfumeCollectionServiceImpl(storage: storage)
+        let perfume = Perfume(id: 42, name: "Blanche", brand: "Byredo", brandID: 7)
+        let offline = OfflineCardNetwork()
+        let catalog = CatalogViewModel()
+        catalog.tab = .saved
+        let catalogPresenter = CatalogPresenterImpl(
+            viewModel: catalog,
+            router: OfflineCardRouter(),
+            catalogService: offline,
+            perfumeSearchService: offline,
+            collectionService: collection,
+            favoriteBrandsStorage: FavoriteBrandsStorage(userDefaults: defaults)
+        )
+        await catalogPresenter.onAppear()
+        XCTAssertEqual(catalog.savedIDs, [42])
+        XCTAssertTrue(catalog.displayedPerfumes.isEmpty)
+        catalogPresenter.toggleSaved(perfume)
+        XCTAssertTrue(collection.loadState().entries.isEmpty)
+
+        storage.saveState(state)
+        let details = PerfumeDetailsViewModel(perfume: perfume)
+        let detailsPresenter = PerfumeDetailsPresenterImpl(
+            viewModel: details,
+            router: OfflineDetailsRouter(),
+            perfumeDetailsService: offline,
+            collectionService: collection
+        )
+        await detailsPresenter.onAppear()
+        XCTAssertTrue(details.isSaved)
+        detailsPresenter.savePerfume()
+        XCTAssertFalse(details.isSaved)
+        XCTAssertTrue(collection.loadState().entries.isEmpty)
+    }
+
+    @MainActor
     func testSavedCardReopensInCabinetAndSavedTabWithoutNetwork() async throws {
         let suite = "tests.perfume.offline.\(UUID().uuidString)"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))

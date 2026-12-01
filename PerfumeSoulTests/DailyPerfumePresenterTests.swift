@@ -3,6 +3,31 @@ import XCTest
 
 final class DailyPerfumePresenterTests: XCTestCase {
     @MainActor
+    func testSavedEntryWithoutCachedCardIsExcludedFromRequest() async throws {
+        let suite = "tests.daily.partial-cache.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let collectionStorage = PerfumeCollectionStorageImpl(userDefaults: defaults)
+        collectionStorage.saveState(PerfumeCollectionState(
+            savedPerfumes: [], dislikedPerfumeIDs: [], entries: [PerfumeCollectionEntry(perfumeID: 71)]
+        ))
+        let service = DailyPerfumeServiceMock(candidates: [])
+        let presenter = DailyPerfumePresenterImpl(
+            viewModel: DailyPerfumeViewModel(),
+            router: DailyPerfumeRouterMock(),
+            service: service,
+            profileService: DailyPerfumeProfileServiceMock(profile: makeProfile()),
+            stateStorage: ViewStateStorage(userDefaults: defaults, storableKey: "daily"),
+            collectionService: PerfumeCollectionServiceImpl(storage: collectionStorage),
+            dayKeyProvider: DailyPerfumeDayKeyProviderMock(),
+            selectionService: DailyPerfumeSelectionServiceImpl(randomSource: DailyPerfumeRandomSourceMock(value: 0.5))
+        )
+        await presenter.loadDailyPerfume()
+
+        XCTAssertEqual(service.requests.first?.excludedPerfumeIDs, [71])
+    }
+
+    @MainActor
     func testDeletedProfileIsNotRestoredByDelayedSuccessOrFailureAfterScreenCancellation() async {
         for fails in [false, true] {
             let profileService = DailyPerfumeProfileServiceMock(profile: makeProfile())
@@ -632,6 +657,7 @@ private final class DailyPerfumeCollectionServiceMock: PerfumeCollectionService 
             return
         }
         state.savedPerfumes.append(perfume)
+        state.entries.append(PerfumeCollectionEntry(perfumeID: perfume.id))
     }
 
     func removeSavedPerfume(id: Int) { }
